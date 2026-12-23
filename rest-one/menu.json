@@ -1806,7 +1806,7 @@
           "description": "",
           "price": 40000,
           "image": "/images/1773405761099.jpg",
-          "available": false,
+          "available": true,
           "hidden": false,
           "badges": []
         },
