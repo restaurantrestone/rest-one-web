@@ -1,1059 +1,518 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-tpl="showcase">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7C5CFF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' rx='92' fill='%23171226'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='31.5' stroke-linecap='round'%3E%3Cline x1='200' y1='161' x2='290.63' y2='91.99'/%3E%3Cline x1='237.09' y1='187.95' x2='330.73' y2='252.82'/%3E%3Cline x1='222.92' y1='231.55' x2='190.16' y2='340.66'/%3E%3Cline x1='177.08' y1='231.55' x2='63.19' y2='234.11'/%3E%3Cline x1='162.91' y1='187.95' x2='125.28' y2='80.43'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="apple-mobile-web-app-title" content="Menu">
-<title>Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Rest One</title>
+<meta name="description" content="Lazzat va shinamlik!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rest One">
+<meta property="og:description" content="Lazzat va shinamlik!">
+<meta property="og:image" content="https://restaurantrestone.github.io/rest-one-web/rest-one/images-webp/marinovani-assorti.webp">
+<meta property="og:url" content="https://restaurantrestone.github.io/rest-one-web/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-title" content="Rest One">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%237C5CFF%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2232%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%23FFFFFF%22%3ER%3C%2Ftext%3E%3C%2Fsvg%3E">
+<script>window.__SITE__={"menuUrl":"rest-one/menu.json","imgBase":"rest-one/","name":"Rest One","logo":"","design":{"template":"showcase","accent":"#7C5CFF","logo":true},"forced":false};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link id="tplFonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<script>
+// Оформление применяется ДО отрисовки страницы: шаблон, фирменный цвет и его
+// производные (текст поверх цвета, цвет для надписей, мягкая подложка).
+// Настройки вписывает сервер при публикации (window.__SITE__); позже их же
+// может уточнить menu.json — тогда applyDesign вызывается ещё раз.
+(function () {
+  var FONTS = {
+    showcase: 'family=Onest:wght@400;500;600;700;800',
+    restaurant: 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700',
+    cafe: 'family=Nunito:wght@500;600;700;800;900',
+    fastfood: 'family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700;800'
+  };
+  // фон, на котором фирменный цвет используется как цвет надписей
+  var SURFACE = { showcase: '#FFFFFF', restaurant: '#12110F', cafe: '#FFFFFF', fastfood: '#FFFFFF' };
+  function rgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function lum(c) {
+    var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mix(c, to, t) { return c.map(function (v, i) { return Math.round(v + (to[i] - v) * t); }); }
+  window.applyDesign = function (d) {
+    d = d || {};
+    var tpl = FONTS[d.template] ? d.template : 'showcase';
+    var acc = /^#[0-9a-fA-F]{6}$/.test(d.accent || '') ? d.accent : '#7C5CFF';
+    var root = document.documentElement;
+    root.setAttribute('data-tpl', tpl);
+    var c = rgb(acc), L = lum(c), surf = rgb(SURFACE[tpl]);
+    var on = (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0625) ? '#FFFFFF' : '#141414';
+    var toward = tpl === 'restaurant' ? [255, 255, 255] : [0, 0, 0];
+    var ink = c;
+    for (var i = 1; i <= 10 && contrast(ink, surf) < 4.5; i++) ink = mix(c, toward, i / 10);
+    root.style.setProperty('--accent', acc);
+    root.style.setProperty('--on-accent', on);
+    root.style.setProperty('--accent-ink', 'rgb(' + ink.join(',') + ')');
+    root.style.setProperty('--accent-soft', 'rgba(' + c.join(',') + ',.14)');
+    var link = document.getElementById('tplFonts');
+    var href = 'https://fonts.googleapis.com/css2?' + FONTS[tpl] + '&display=swap';
+    if (link && link.getAttribute('href') !== href) link.setAttribute('href', href);
+    window.__DESIGN__ = { template: tpl, accent: acc, logo: d.logo !== false };
+    return window.__DESIGN__;
+  };
+  window.applyDesign((window.__SITE__ || {}).design);
+})();
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 :root{
-  /* purple-biased neutrals + one vivid accent */
-  --cream:#FBFAFD;        /* page surface        */
-  --dark:#171226;         /* ink                 */
-  --gold:#7C5CFF;         /* ACCENT (violet)     */
-  --accent-deep:#4A2FC7;
-  --accent-soft:#F1ECFF;
-  --green:#1B1430;        /* deep surface        */
-  --muted:#6B6480;
-  --faint:#9A93AC;
-  --card:#FFFFFF;
-  --border:#EAE6F5;
-  /* один гротеск на всё — иерархия строится весом и трекингом, не сменой шрифта */
-  --serif:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --sans:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --topbar-h:58px;--secnav-h:58px;
+  --accent:#7C5CFF;--on-accent:#fff;--accent-ink:#7C5CFF;--accent-soft:rgba(124,92,255,.14);
+  --bg:#ECECE8;--page:#F7F7F5;--surface:#FFFFFF;--ink:#16161A;--muted:#62626B;--line:#E7E7E3;--chip:#EFEFEB;
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--display:var(--font);
+  --r:18px;
 }
-html{scroll-behavior:smooth}
-body{background:#E9E4F5;font-family:var(--sans);color:var(--dark)}
+[data-tpl="restaurant"]{
+  --bg:#0A0908;--page:#12110F;--surface:#1A1916;--ink:#EEE8DC;--muted:#A39C8E;--line:#2C2A26;--chip:#211F1B;
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;--r:4px;
+}
+[data-tpl="cafe"]{
+  --bg:#F1E7D8;--page:#FBF5EC;--surface:#FFFFFF;--ink:#2B2118;--muted:#75655A;--line:#EADFCF;--chip:#F3E9DA;
+  --font:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--display:var(--font);--r:24px;
+}
+[data-tpl="fastfood"]{
+  --bg:#E9E9E9;--page:#FFFFFF;--surface:#FFFFFF;--ink:#111111;--muted:#5E5E5E;--line:#EEEEEE;--chip:#F2F2F0;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Unbounded','Inter',system-ui,sans-serif;--r:18px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);font-family:var(--font);color:var(--ink);line-height:1.4}
+.page{max-width:560px;margin:0 auto;background:var(--page);min-height:100vh;position:relative}
+@media (min-width:600px){.page{box-shadow:0 0 0 1px var(--line),0 24px 70px rgba(0,0,0,.10)}}
+body.has-callbar .page{padding-bottom:86px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+img{display:block}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 
-/* ─── STICKY LANG BAR ─── */
-.lang-bar{
-  position:sticky;top:0;z-index:200;
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:8px 16px;
-  background:rgba(251,250,253,0.96);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  border-bottom:1px solid rgba(124,92,255,0.18);
-}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0}
-.brand-logo{
-  width:30px;height:30px;flex:0 0 auto;background:var(--gold);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--serif);font-size:15px;font-weight:700;color:#fff;
-}
-.brand-name{
-  font-family:var(--serif);font-size:17px;font-weight:700;color:var(--dark);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.lang-btns{display:flex;gap:5px;flex:0 0 auto}
-.lang-btn{
-  padding:5px 11px;border-radius:20px;
-  border:1.5px solid var(--border);
-  background:transparent;color:var(--muted);
-  font-family:var(--sans);font-size:11px;font-weight:600;
-  cursor:pointer;letter-spacing:.3px;transition:all .15s;
-}
-.lang-btn.active{background:var(--gold);border-color:var(--gold);color:#fff}
-/* Besh credit (bottom ad) */
-.besh-credit{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:15px 20px 22px;background:var(--cream);
-  border-top:1px solid var(--border);
-  text-decoration:none;color:var(--muted);font-size:12px;letter-spacing:.2px;
-}
-.besh-credit b{color:var(--gold);font-weight:700}
-.besh-credit .bc-mark{width:15px;height:15px;flex:0 0 auto;color:var(--gold)}
-.besh-credit:active{opacity:.6}
+/* ─── ШАПКА ─────────────────────────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:200;height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 auto}
+.brand-logo{height:38px;width:auto;max-width:132px;object-fit:contain;flex:0 0 auto}
+.brand-name{font-family:var(--display);font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand.wide-logo .brand-name{display:none}
+.lang{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--chip);flex:0 0 auto}
+.lang-btn{border:0;background:transparent;height:36px;min-width:38px;padding:0 8px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.lang-btn.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 
-/* ─── PAGE WRAPPER ─── */
-.page{max-width:520px;margin:0 auto;background:var(--cream);min-height:100vh;box-shadow:0 0 60px rgba(0,0,0,.08)}
+/* ─── ОБЛОЖКА / ПЕРВЫЙ ЭКРАН ───────────────────────────────────────────── */
+.hero{background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px}
+.hero:empty{display:none}
+.hero-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;background:var(--line)}
+.hero-name{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero-tag{font-size:15px;color:var(--muted);margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.status{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:600;background:#E6F5EC;color:#0F6638}
+.status::before{content:'';width:7px;height:7px;border-radius:50%;background:#1A9E5C}
+.status.closed{background:var(--chip);color:var(--muted)}
+.status.closed::before{background:#9A9AA0}
+.addr{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.addr .i{width:15px;height:15px}
+.actions{display:flex;gap:8px}
+.btn{min-height:48px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;padding:0 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.grow{flex:1 1 0;min-width:0}
+.btn.icon{width:48px;padding:0;flex:0 0 auto}
 
-/* ─── HERO ─── */
-.hero-section{padding:32px 20px 0;display:none}   /* menu-first: big hero hidden, name lives in header */
-.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-.hero-inner.hero-noimg{grid-template-columns:1fr}   /* hero photo disabled/empty → single column */
-.hero-eyebrow{
-  font-size:10px;letter-spacing:3px;text-transform:uppercase;
-  color:var(--gold);font-weight:700;display:block;margin-bottom:10px;
-}
-.hero-title{
-  font-family:var(--serif);font-size:36px;font-weight:700;
-  color:var(--dark);line-height:1.05;margin-bottom:12px;
-}
-.hero-tagline{
-  font-family:var(--serif);font-size:19px;color:var(--gold);
-  margin-bottom:18px;line-height:1.3;
-}
-.hero-features{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
-.hf{display:flex;align-items:center;gap:9px}
-.hf-ico{
-  width:30px;height:30px;background:rgba(124,92,255,.12);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-}
-.hf-ico svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hf-title{font-size:12px;font-weight:600;color:var(--dark);line-height:1.2}
-.hf-sub{font-size:10px;color:var(--muted);line-height:1.3;margin-top:1px}
-.status-pill{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:6px 13px;border-radius:30px;
-  background:rgba(124,92,255,.1);border:1px solid rgba(124,92,255,.3);
-  font-size:11px;color:var(--dark);font-weight:500;
-}
-.s-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.s-dot.open{background:#4CAF50}
-.s-dot.closed{background:var(--muted)}
-
-/* hero right */
-.hero-right{position:relative}
-.hero-img-wrap{
-  border-radius:20px;overflow:hidden;aspect-ratio:3/4;
-  background:#E4DEF5;position:relative;
-}
-.hero-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
-.hero-badge{
-  position:absolute;top:10px;right:-8px;
-  width:76px;height:76px;background:var(--gold);border-radius:50%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:5px;line-height:1.25;
-  box-shadow:0 4px 14px rgba(124,92,255,.45);
-}
-.hero-badge span{font-size:8.5px;font-weight:700;color:#1A1A1A;text-transform:uppercase;letter-spacing:.2px}
-.hero-badge .bb{font-size:9.5px;font-weight:900}
-.hero-sticker{
-  position:absolute;bottom:10px;left:-8px;right:-8px;
-  background:var(--dark);color:var(--gold);
-  padding:7px 10px;border-radius:10px;
-  font-family:var(--serif);font-size:13px;text-align:center;
-  box-shadow:0 2px 8px rgba(0,0,0,.25);
-}
-
-/* ─── STATS BAR ─── */
-.stats-bar{
-  background:var(--green);margin:28px 0 0;
-  padding:28px 20px;
-  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
-}
-.stat-cell{text-align:center;color:#fff}
-.stat-icon{
-  width:30px;height:30px;margin:0 auto 7px;
-  background:rgba(255,255,255,.1);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-}
-.stat-icon svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.stat-value{
-  font-family:var(--serif);font-size:22px;font-weight:700;
-  color:var(--gold);line-height:1;margin-bottom:4px;
-}
-.stat-stars{color:var(--gold);font-size:9px;margin-bottom:3px;letter-spacing:1px}
-.stat-label{font-size:10px;color:rgba(255,255,255,.72);line-height:1.45;white-space:pre-line}
-
-/* ─── CONTACTS ─── */
-.contacts-section{padding:24px 20px;display:flex;flex-direction:column;gap:10px}
-.contact-card{
-  display:flex;align-items:center;gap:13px;
-  background:var(--card);border:1px solid var(--border);
-  border-radius:16px;padding:13px 15px;
-  text-decoration:none;color:var(--dark);transition:opacity .15s;
-}
-.contact-card:hover{opacity:.8}
-.cc-icon{
-  width:40px;height:40px;background:rgba(124,92,255,.12);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;
-}
-.cc-icon svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.cc-text{flex:1;min-width:0}
-.cc-label{font-size:11px;color:var(--muted);margin-bottom:2px}
-.cc-value{font-size:13px;font-weight:600;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cc-arrow{color:var(--muted);font-size:15px;flex-shrink:0}
-
-/* ─── BOOKING CTA ─── */
-.booking-section{padding:0 20px 24px}
-.booking-btn{
-  display:block;width:100%;background:var(--gold);color:#fff;
-  border:none;border-radius:22px;padding:18px 20px;
-  text-align:center;text-decoration:none;cursor:pointer;transition:opacity .15s;
-}
-.booking-btn:hover{opacity:.88}
-.booking-title{
-  font-family:var(--serif);font-size:19px;font-weight:700;
-  display:block;margin-bottom:4px;
-}
-.booking-sub{font-size:12px;color:rgba(255,255,255,.82);display:block}
-
-/* ─── GALLERY ─── */
-.gallery-section{padding:0 20px 24px}
-.section-title{
-  font-family:var(--serif);font-size:21px;font-weight:700;
-  color:var(--dark);margin-bottom:14px;
-}
-.section-title em{font-style:italic;color:var(--gold)}
-.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gallery-item{
-  border-radius:14px;overflow:hidden;aspect-ratio:1;background:#E4DEF5;
-}
-.gallery-item img{width:100%;height:100%;object-fit:cover;display:block}
-
-/* ─── FEATURES BOTTOM ─── */
-.features-bottom{padding:0 20px 28px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.feat-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:16px;padding:15px;
-}
-.feat-icon{
-  width:34px;height:34px;background:rgba(124,92,255,.12);border-radius:50%;
-  display:flex;align-items:center;justify-content:center;margin-bottom:9px;
-}
-.feat-icon svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.feat-title{font-size:12px;font-weight:600;color:var(--dark);line-height:1.3;margin-bottom:3px}
-.feat-sub{font-size:11px;color:var(--muted)}
-
-/* ─── MENU CTA DIVIDER ─── */
-.menu-cta-section{padding:0 20px 28px;text-align:center;display:none}   /* menu shown by default, no toggle */
-.divider{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
-.divider-text{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;white-space:nowrap}
-.show-menu-btn{
-  display:inline-flex;align-items:center;gap:10px;
-  background:var(--dark);color:#fff;
-  border:none;border-radius:30px;padding:15px 36px;
-  font-family:var(--serif);font-size:16px;font-weight:700;
-  cursor:pointer;text-decoration:none;
-  transition:background .2s, transform .15s, box-shadow .2s;
-  box-shadow:0 4px 18px rgba(26,26,26,.18);
-}
-.show-menu-btn:hover{background:var(--gold);box-shadow:0 6px 24px rgba(124,92,255,.35);transform:translateY(-1px)}
-.show-menu-btn .smb-arrow{font-size:18px;transition:transform .25s}
-.show-menu-btn.open .smb-arrow{transform:rotate(180deg)}
-
-/* ═══ MENU ═══════════════════════════════════════════════════════════════ */
-#menu{background:var(--cream);padding:6px 18px 30px;display:block}
-#menu.visible{display:block}
-
-/* — head: title + search — */
-.menu-head{padding:30px 0 20px}
-.menu-eyebrow{
-  font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2.6px;
-  text-transform:uppercase;color:var(--gold);display:block;margin-bottom:9px;
-}
-.menu-section-title{
-  font-family:var(--sans);font-size:34px;font-weight:600;line-height:1.05;
-  color:var(--dark);letter-spacing:-1.1px;
-}
-.menu-section-title em{font-style:normal;color:inherit}
-.searchbox{position:relative;margin-top:16px}
-.searchbox svg{
-  position:absolute;left:14px;top:50%;transform:translateY(-50%);
-  width:16px;height:16px;stroke:var(--faint);fill:none;stroke-width:2;
-  stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
-}
-.searchbox input{
-  width:100%;height:46px;border-radius:14px;
-  border:1.5px solid var(--border);background:var(--card);
-  padding:0 40px 0 40px;font-family:var(--sans);font-size:14px;color:var(--dark);
-  outline:none;transition:border-color .18s,box-shadow .18s;
-}
-.searchbox input::placeholder{color:var(--faint)}
-.searchbox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(124,92,255,.14)}
-.search-clear{
-  position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  width:30px;height:30px;border:none;background:transparent;cursor:pointer;
-  color:var(--faint);font-size:19px;line-height:1;border-radius:50%;display:none;
-}
+/* ─── ПОИСК ─────────────────────────────────────────────────────────────── */
+.searchwrap{padding:16px 16px 0}
+.searchbox{position:relative}
+.searchbox .i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.searchbox input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:0 44px;font:inherit;font-size:15px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.searchbox input::placeholder{color:var(--muted)}
+.searchbox input:focus{border-color:var(--accent-ink)}
+.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;border-radius:50%;cursor:pointer;display:none}
 .searchbox.has-q .search-clear{display:block}
 
-/* — category tiles (entry screen, like the tablet menu) — */
-.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.ctile{
-  position:relative;display:block;width:100%;padding:0;cursor:pointer;
-  border:1px solid var(--border);border-radius:20px;overflow:hidden;
-  background:var(--card);aspect-ratio:1/1;text-align:left;
-  font-family:var(--sans);transition:transform .18s,box-shadow .18s,border-color .18s;
-}
-.ctile:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(23,18,38,.10);border-color:rgba(124,92,255,.4)}
-.ctile:active{transform:scale(.985)}
-.ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ctile .ct-veil{
-  position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(23,18,38,0) 34%,rgba(23,18,38,.82) 100%);
-}
-.ctile.noimg{background:var(--accent-soft)}
-.ctile.noimg img,.ctile.noimg .ct-veil{display:none}
-.ctile.noimg .ct-name,.ctile.noimg .ct-count{color:var(--dark)}
-.ctile.noimg .ct-count{color:var(--muted)}
-.ctile.noimg::after{
-  content:'';position:absolute;top:16px;left:16px;width:26px;height:26px;
-  border-radius:50%;border:2px solid rgba(124,92,255,.45);
-}
-.ct-body{position:absolute;left:0;right:0;bottom:0;padding:14px 14px 13px}
-.ct-name{
-  display:block;font-family:var(--sans);font-size:17px;font-weight:600;
-  color:#fff;line-height:1.15;margin-bottom:3px;letter-spacing:-.3px;
-}
-.ct-count{display:block;font-size:11px;font-weight:400;color:rgba(255,255,255,.66);letter-spacing:.2px}
-
-/* — sticky bar inside a category: back + category switcher — */
-.dishbar{
-  position:sticky;top:46px;z-index:150;
-  display:flex;align-items:center;gap:9px;
-  padding:11px 0 10px;margin:0 -18px 4px;padding-left:18px;padding-right:18px;
-  background:rgba(251,250,253,.97);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--border);
-}
-.backbtn{
-  flex:0 0 auto;width:38px;height:38px;border-radius:12px;cursor:pointer;
-  border:1.5px solid var(--border);background:var(--card);color:var(--dark);
-  display:flex;align-items:center;justify-content:center;transition:all .15s;
-}
-.backbtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.backbtn:hover{border-color:var(--gold);color:var(--gold)}
-.cats{
-  display:flex;gap:7px;overflow-x:auto;flex:1;min-width:0;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;
-}
-.cats::-webkit-scrollbar{display:none}
-.cat{
-  padding:0 15px;height:38px;border-radius:12px;font-size:13px;font-weight:600;
-  cursor:pointer;white-space:nowrap;border:1.5px solid var(--border);
-  color:var(--muted);background:var(--card);
-  font-family:var(--sans);flex-shrink:0;transition:all .15s;
-}
-.cat:hover{border-color:rgba(124,92,255,.45);color:var(--dark)}
-.cat.on{background:var(--gold);color:#fff;border-color:var(--gold)}
-
-/* — tag filters — */
-.tagchips{display:flex;gap:7px;overflow-x:auto;padding:14px 0 2px;margin-bottom:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tagchips::-webkit-scrollbar{display:none}
-.tagchip{
-  padding:0 13px;height:34px;border-radius:11px;font-size:12px;font-weight:600;
-  cursor:pointer;white-space:nowrap;border:1.5px solid var(--border);
-  color:var(--muted);background:var(--card);
-  font-family:var(--sans);flex-shrink:0;transition:all .15s;
-}
-.tagchip.on{background:var(--accent-soft);color:var(--accent-deep);border-color:rgba(124,92,255,.55)}
-
-/* — dish cards — */
-.cat-heading{padding:20px 0 14px}
-.cat-heading h3{font-family:var(--sans);font-size:26px;font-weight:600;color:var(--dark);letter-spacing:-.7px}
-.cat-heading span{font-size:12px;color:var(--faint);display:block;margin-top:3px;letter-spacing:.2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.card{
-  background:var(--card);border:1px solid var(--border);border-radius:18px;
-  overflow:hidden;cursor:pointer;text-align:left;padding:0;width:100%;
-  font-family:var(--sans);display:flex;flex-direction:column;
-  transition:transform .18s,box-shadow .18s,border-color .18s;
-}
-.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,18,38,.09);border-color:rgba(124,92,255,.35)}
-.card:active{transform:scale(.985)}
-/* Фото блюда — ЦЕЛИКОМ, без обрезки (contain). Поля вокруг снимка заливаются
-   чёрным или белым — что ближе к краям самого фото (см. fitBg): на тёмном
-   снимке кадр продолжается в чёрное, на светлом — в белое, границы не видно. */
-/* Главное в карточке — ФОТО: кадр вытянут по вертикали (4:5) и занимает ~три
-   четверти карточки, а подпись сжата до названия и цены. Описание не дублируем
-   в сетке — оно показывается, когда гость открывает блюдо. */
-.cimg{width:100%;aspect-ratio:4/5;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--accent-soft);position:relative}
-.cimg img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain}
-.cimg-ph{font-size:34px;opacity:.35}
-.cimg.noimg img{display:none}
-.cimg.noimg::after{content:'';width:30px;height:30px;border-radius:50%;border:2px solid rgba(124,92,255,.4)}
-.cb{padding:9px 11px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
-.cn{font-size:12.5px;font-weight:500;color:var(--dark);line-height:1.3;letter-spacing:-.1px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:3px}
-.cp{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--dark);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cbadge{font-size:9px;color:var(--accent-deep);background:var(--accent-soft);padding:2px 6px;border-radius:7px;font-weight:600;white-space:nowrap}
-.menu-loading{padding:40px;text-align:center;color:var(--muted);font-size:14px}
-.menu-error{padding:32px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
-
-/* — skeletons while the menu loads — */
-.skel{border-radius:20px;aspect-ratio:1/1;background:linear-gradient(90deg,#F2EFFA 25%,#E9E4F6 37%,#F2EFFA 63%);background-size:400% 100%;animation:sk 1.4s ease infinite}
+/* ─── МЕНЮ: общее ───────────────────────────────────────────────────────── */
+#menu{padding-bottom:8px}
+.menu-head{padding:24px 16px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.menu-head h2{font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:-.02em}
+.menu-head span{font-size:13px;color:var(--muted)}
+.menu-loading{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
+.skel{border-radius:var(--r);aspect-ratio:1/1;background:linear-gradient(90deg,var(--chip) 25%,var(--line) 37%,var(--chip) 63%);background-size:400% 100%;animation:sk 1.4s ease infinite}
 @keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
+.badge{display:inline-block;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:2px 7px;border-radius:7px;white-space:nowrap}
+/* фото блюда целиком, без обрезки; поля — чёрные или белые под края снимка (fitBg) */
+.ph{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--chip)}
+.ph img{width:100%;height:100%;object-fit:contain}
+.ph.noimg img,[data-ph].noimg img{display:none}
+.ph.noimg::after{content:'';width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}
 
-/* — dish sheet (tap a dish for the full description) — */
-.sheet-back{
-  position:fixed;inset:0;z-index:400;background:rgba(23,18,38,.52);
-  opacity:0;pointer-events:none;transition:opacity .22s;
-}
+/* «Витрина»: плитки разделов → экран раздела */
+.cat-grid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ctile{position:relative;display:block;width:100%;aspect-ratio:9/10;border:0;border-radius:var(--r);overflow:hidden;background:#2A2A2E;cursor:pointer;text-align:left;padding:0}
+.ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ctile::after{content:'';position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,0))}
+.ctile.noimg{background:var(--accent-soft)}
+.ctile.noimg::after{display:none}
+.ct-body{position:absolute;z-index:1;left:14px;right:14px;bottom:12px;display:flex;flex-direction:column;gap:2px;color:#fff}
+.ctile.noimg .ct-body{color:var(--ink)}
+.ct-name{font-size:17px;font-weight:700;line-height:1.15}
+.ct-count{font-size:12px;opacity:.86}
+.dishbar{position:sticky;top:var(--topbar-h);z-index:150;display:flex;align-items:center;gap:9px;padding:10px 16px;background:var(--page);border-bottom:1px solid var(--line)}
+.backbtn{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chips{display:flex;gap:7px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:40px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cat-heading{padding:18px 16px 12px;display:flex;align-items:baseline;gap:8px}
+.cat-heading h3{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cat-heading span{font-size:13px;color:var(--muted)}
+.tagchips{display:flex;gap:7px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.tagchips::-webkit-scrollbar{display:none}
+.tagchip{flex:0 0 auto;height:36px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tagchip.on{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.grid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);text-align:left;cursor:pointer}
+.card .ph{width:100%;aspect-ratio:4/5}
+.cb{padding:9px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cn{font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.cp{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Остальные шаблоны: всё меню одной страницей + липкая строка разделов */
+.secnav{position:sticky;top:var(--topbar-h);z-index:150;min-height:var(--secnav-h);display:flex;align-items:center;gap:8px;overflow-x:auto;padding:9px 16px;background:var(--page);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:0 0 auto;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--chip);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.secnav button.on{background:var(--ink);color:var(--page)}
+.msec{scroll-margin-top:calc(var(--topbar-h) + var(--secnav-h) + 4px);padding:24px 16px 4px}
+.msec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.msec-head h2{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.01em}
+.msec-head span{font-size:13px;color:var(--muted)}
+.results{padding:20px 16px 4px}
+
+/* ─── СВЕДЕНИЯ О ЗАВЕДЕНИИ ─────────────────────────────────────────────── */
+.info{margin:24px 16px 0;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.info:empty{display:none}
+.info h2{font-family:var(--display);font-size:19px;font-weight:800}
+.irow{display:flex;gap:12px;align-items:flex-start}
+.irow .i{color:var(--accent-ink);margin-top:2px;width:20px;height:20px}
+.itext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ilabel{font-size:12px;color:var(--muted)}
+.ival{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+a.ival{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.ibtns .btn{min-height:44px;font-size:14px}
+.gal{padding:24px 16px 0}
+.gal h2{font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:12px}
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gal-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:calc(var(--r) - 4px);background:var(--chip)}
+
+/* ─── ПОДВАЛ ────────────────────────────────────────────────────────────── */
+.credit{display:flex;align-items:center;justify-content:center;gap:8px;padding:28px 16px 30px;color:var(--muted);font-size:12px}
+.credit b{color:var(--ink)}
+.credit svg{width:15px;height:15px;flex:0 0 auto;color:var(--accent-ink)}
+.callbar{position:fixed;left:0;right:0;bottom:0;z-index:300;max-width:560px;margin:0 auto;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.callbar .btn{flex:1 1 0;min-height:52px;border-radius:16px;font-weight:800}
+.callbar .btn.dark{background:#111;color:#fff;border-color:#111}
+
+/* ─── КАРТОЧКА БЛЮДА ────────────────────────────────────────────────────── */
+.sheet-back{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .22s}
 .sheet-back.on{opacity:1;pointer-events:auto}
-.sheet{
-  position:fixed;left:0;right:0;bottom:0;z-index:401;
-  max-width:520px;margin:0 auto;background:var(--card);
-  border-radius:26px 26px 0 0;max-height:90vh;overflow-y:auto;
-  transform:translateY(101%);transition:transform .3s cubic-bezier(.22,.8,.2,1);
-  box-shadow:0 -12px 40px rgba(23,18,38,.24);
-}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:401;max-width:560px;margin:0 auto;background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(101%);transition:transform .3s cubic-bezier(.22,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.24)}
 .sheet.on{transform:none}
-.sheet-grip{width:40px;height:4px;border-radius:4px;background:var(--border);margin:10px auto 0}
-.sheet-imgwrap{
-  position:relative;width:100%;aspect-ratio:1/1;max-height:62vh;overflow:hidden;
-  background:var(--accent-soft);display:flex;align-items:center;justify-content:center;
-}
-.sheet-img{position:relative;z-index:1;max-width:100%;max-height:100%;object-fit:contain;display:block}
-.sheet-body{padding:13px 18px 20px}
+.sheet-grip{width:40px;height:4px;border-radius:4px;background:var(--line);margin:10px auto 0}
+.sheet .ph{width:100%;aspect-ratio:1/1;max-height:62vh;margin-top:10px}
+.sheet-body{padding:14px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.sheet-title{font-family:var(--sans);font-size:19px;font-weight:600;color:var(--dark);line-height:1.2;margin-bottom:6px;letter-spacing:-.3px}
-.sheet-desc{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px}
-.sheet-price{font-size:19px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.sheet-title{font-family:var(--display);font-size:21px;font-weight:700;line-height:1.2;margin-bottom:6px}
+.sheet-desc{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:10px;white-space:pre-line}
+.sheet-price{font-size:20px;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .sheet-vars{display:flex;flex-direction:column;gap:7px;margin-top:12px}
-.sheet-var{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;font-size:13px}
-.sheet-var b{font-weight:700;font-variant-numeric:tabular-nums}
-.sheet-close{
-  width:100%;margin-top:14px;height:48px;border-radius:14px;cursor:pointer;
-  border:none;background:var(--dark);color:#fff;
-  font-family:var(--sans);font-size:14px;font-weight:600;
-}
-@media(prefers-reduced-motion:reduce){
-  .skel{animation:none}
-  .sheet{transition:none}
-  .ctile,.card{transition:none}
-}
+.sheet-var{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.sheet-var b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet-close{width:100%;margin-top:16px;height:50px;border-radius:14px;border:0;background:var(--ink);color:var(--page);font-size:15px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}.sheet,.sheet-back{transition:none}}
 
-/* ─── LANDING OFF ───
-   Витрина ресторана (герой, цифры, контакты, бронь, «фишки») на опубликованном
-   меню не нужна — страница обязана быть только меню. Разметка остаётся в DOM,
-   чтобы renderLanding() продолжал работать; наружу не показывается. */
-#landing{display:none}
+/* ═══ РЕСТОРАН ═══════════════════════════════════════════════════════════ */
+[data-tpl="restaurant"] .topbar{background:rgba(18,17,15,.94);border-bottom-color:var(--line)}
+[data-tpl="restaurant"] .brand-mark{display:none}
+[data-tpl="restaurant"] .brand-name{font-size:22px;font-weight:600;letter-spacing:.28em;text-transform:uppercase}
+[data-tpl="restaurant"] .lang{background:transparent;border:1px solid var(--line);border-radius:2px}
+[data-tpl="restaurant"] .lang-btn{border-radius:0;letter-spacing:.1em}
+[data-tpl="restaurant"] .lang-btn.on{background:var(--ink);color:var(--page);box-shadow:none}
+[data-tpl="restaurant"] .hero{position:relative;padding:0;gap:0;background:var(--page)}
+.r-cover{position:relative;height:440px;overflow:hidden}
+.r-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.r-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(18,17,15,.25) 0%,rgba(18,17,15,0) 30%,rgba(18,17,15,.2) 48%,rgba(18,17,15,.94) 86%,#12110F 100%)}
+.r-head{position:relative;z-index:1;padding:44px 24px 28px;display:flex;flex-direction:column;gap:10px}
+.r-cover + .r-head{margin-top:-170px}
+.r-eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-ink)}
+.r-name{font-family:var(--display);font-weight:600;font-size:60px;line-height:.95;letter-spacing:-.01em;overflow-wrap:anywhere}
+.r-tag{font-family:var(--display);font-style:italic;font-size:21px;color:#CFC7B8}
+[data-tpl="restaurant"] .searchwrap{padding:0 24px 8px}
+[data-tpl="restaurant"] .searchbox input{border-radius:2px;background:transparent}
+[data-tpl="restaurant"] .secnav{gap:22px;padding:0 24px;background:rgba(18,17,15,.96)}
+[data-tpl="restaurant"] .secnav button{height:var(--secnav-h);padding:0;border-radius:0;background:transparent;color:var(--muted);font-weight:500;border-bottom:2px solid transparent}
+[data-tpl="restaurant"] .secnav button.on{background:transparent;color:var(--ink);border-bottom-color:var(--accent)}
+[data-tpl="restaurant"] .msec,[data-tpl="restaurant"] .results{padding:34px 24px 4px}
+[data-tpl="restaurant"] .msec-head{justify-content:space-between;margin-bottom:16px}
+[data-tpl="restaurant"] .msec-head h2{font-size:38px;font-weight:500;line-height:1;letter-spacing:0}
+[data-tpl="restaurant"] .msec-head span{font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.r-feat{width:100%;aspect-ratio:16/10;border-radius:3px;margin-bottom:6px;background:#000}
+.r-feat.noimg{display:none}
+.ri{display:flex;align-items:flex-start;gap:18px;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
+.ri-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ri-name{font-size:15px;line-height:1.4}
+.ri-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ri-price{white-space:nowrap;font-family:var(--display);font-size:22px;font-weight:600;line-height:1.1;color:var(--accent-ink);font-variant-numeric:lining-nums}
+[data-tpl="restaurant"] .info{margin:36px 0 0;border:0;border-radius:0;background:#1A1916;padding:40px 24px;gap:22px}
+[data-tpl="restaurant"] .info h2{font-size:34px;font-weight:500}
+[data-tpl="restaurant"] .irow .i{display:none}
+[data-tpl="restaurant"] .ilabel{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-ink)}
+[data-tpl="restaurant"] .ival{font-family:var(--display);font-size:23px;font-weight:500}
+[data-tpl="restaurant"] .ibtns .btn{border-radius:2px;background:transparent;font-size:13px;letter-spacing:.08em}
+[data-tpl="restaurant"] .ibtns .btn.primary{border:1px solid var(--accent);color:var(--accent-ink)}
+[data-tpl="restaurant"] .gal,[data-tpl="restaurant"] .credit{padding-left:24px;padding-right:24px}
+[data-tpl="restaurant"] .gal h2{font-size:30px;font-weight:500}
+[data-tpl="restaurant"] .sheet-title{font-size:28px;font-weight:600}
+[data-tpl="restaurant"] .sheet-price{font-family:var(--display);font-size:26px}
+[data-tpl="restaurant"] .sheet .ph{background:#000}
 
-/* ─── FOOTER (минимальный) ─── */
-.site-footer{
-  background:var(--green);padding:30px 22px 26px;text-align:center;
-}
-.footer-logo,.footer-tagline{display:none}
-.footer-name{
-  font-family:var(--sans);font-size:12px;font-weight:600;
-  letter-spacing:2.8px;text-transform:uppercase;
-  color:#fff;margin-bottom:14px;
-}
-.footer-contact{font-size:12.5px;line-height:1.85;color:rgba(255,255,255,.5);margin-bottom:16px}
-.footer-contact a{color:rgba(255,255,255,.82);text-decoration:none}
-.footer-contact a:hover{color:#fff}
-.footer-socials{display:flex;justify-content:center;gap:10px}
-.footer-social{
-  width:34px;height:34px;background:rgba(255,255,255,.07);border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  text-decoration:none;transition:background .15s;
-}
-.footer-social:hover{background:rgba(124,92,255,.35)}
-.footer-social svg{width:15px;height:15px;stroke:rgba(255,255,255,.85);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.footer-copy{margin-top:16px;font-size:10.5px;letter-spacing:.4px;color:rgba(255,255,255,.28)}
+/* ═══ КАФЕ ═══════════════════════════════════════════════════════════════ */
+[data-tpl="cafe"] .topbar{background:var(--page);border-bottom-color:transparent}
+[data-tpl="cafe"] .brand-mark{display:none}
+[data-tpl="cafe"] .brand-name{font-size:26px;font-weight:900;letter-spacing:-.02em;color:var(--accent-ink)}
+[data-tpl="cafe"] .lang{background:var(--surface);border-radius:999px}
+[data-tpl="cafe"] .lang-btn{border-radius:999px}
+[data-tpl="cafe"] .lang-btn.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+[data-tpl="cafe"] .hero{background:transparent;padding:4px 16px 0}
+[data-tpl="cafe"] .hero-cover{border-radius:24px}
+.c-status{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-radius:24px;background:var(--surface)}
+.c-status-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.c-open{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800}
+.c-open::before{content:'';width:8px;height:8px;border-radius:50%;background:#1A9E5C}
+.c-open.closed::before{background:#9A9AA0}
+.c-addr{font-size:13px;font-weight:600;color:var(--muted)}
+.c-call{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:18px 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;cursor:pointer}
+.story .ring{width:70px;height:70px;border-radius:50%;padding:3px;border:2.5px solid var(--line);display:block}
+.story.on .ring{border-color:var(--accent)}
+.story img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--chip)}
+.story span:last-child{font-size:12px;font-weight:800;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-tpl="cafe"] .searchbox input{border-radius:999px;border-color:transparent}
+[data-tpl="cafe"] .secnav button{font-weight:800}
+[data-tpl="cafe"] .secnav button.on{background:var(--accent);color:var(--on-accent)}
+[data-tpl="cafe"] .msec-head h2{font-size:24px;font-weight:900}
+[data-tpl="cafe"] .msec-items,[data-tpl="cafe"] .results .msec-items{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc{display:flex;flex-direction:column;gap:8px;width:100%;padding:8px 8px 12px;border:0;border-radius:24px;background:var(--surface);text-align:left;cursor:pointer}
+.cc .ph{width:100%;aspect-ratio:1/1;border-radius:18px}
+.cc-name{padding:0 6px;font-size:14px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc-price{padding:0 6px;font-size:15px;font-weight:900;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+[data-tpl="cafe"] .info{background:var(--accent-soft);border:0;border-radius:28px}
+[data-tpl="cafe"] .info h2{font-size:22px;font-weight:900}
+[data-tpl="cafe"] .ibtns .btn{border-radius:999px;border-color:transparent}
+[data-tpl="cafe"] .ibtns .btn:not(.primary){background:var(--surface)}
+[data-tpl="cafe"] .sheet-title{font-weight:900}
 
-/* ─── HERO IMAGE elegance ─── */
-.hero-img-wrap{
-  box-shadow:0 12px 40px rgba(0,0,0,.18);
-}
-.contact-card{
-  transition:transform .2s,box-shadow .2s,opacity .15s;
-}
-.contact-card:hover{
-  opacity:1;
-  transform:translateY(-2px);
-  box-shadow:0 6px 20px rgba(0,0,0,.09);
-}
-.booking-btn{
-  box-shadow:0 4px 20px rgba(124,92,255,.28);
-  transition:opacity .15s,transform .15s,box-shadow .2s;
-}
-.booking-btn:hover{
-  opacity:1;
-  transform:translateY(-2px);
-  box-shadow:0 8px 28px rgba(124,92,255,.38);
-}
-.feat-card{
-  transition:transform .2s,box-shadow .2s;
-}
-.feat-card:hover{
-  transform:translateY(-3px);
-  box-shadow:0 6px 18px rgba(0,0,0,.08);
-}
+/* ═══ ФАСТФУД ════════════════════════════════════════════════════════════ */
+[data-tpl="fastfood"] .topbar{background:var(--accent);color:var(--on-accent);border-bottom-color:transparent}
+[data-tpl="fastfood"] .brand-mark{display:none}
+[data-tpl="fastfood"] .brand-name{font-size:20px;font-weight:800}
+[data-tpl="fastfood"] .lang{background:rgba(0,0,0,.12)}
+[data-tpl="fastfood"] .lang-btn{color:var(--on-accent)}
+[data-tpl="fastfood"] .lang-btn.on{background:#111;color:#fff;box-shadow:none}
+[data-tpl="fastfood"] .hero{background:var(--accent);color:var(--on-accent);padding:4px 16px 22px;gap:14px}
+[data-tpl="fastfood"] .hero-cover{border-radius:18px}
+.f-name{font-family:var(--display);font-size:38px;font-weight:800;line-height:1.02;letter-spacing:-.02em;overflow-wrap:anywhere}
+.f-tag{font-size:16px;font-weight:600;margin-top:6px}
+.f-chips{display:flex;flex-wrap:wrap;gap:8px}
+.f-chip{min-height:32px;padding:4px 12px;border-radius:999px;background:#fff;color:#111;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.f-chip.open::before{content:'';width:7px;height:7px;border-radius:50%;background:#16A34A}
+.f-chip.closed::before{content:'';width:7px;height:7px;border-radius:50%;background:#9A9AA0}
+.f-cta{min-height:56px;border-radius:16px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:800;padding:0 16px;text-align:center}
+[data-tpl="fastfood"] .secnav button{font-weight:700}
+[data-tpl="fastfood"] .secnav button.on{background:#111;color:#fff}
+[data-tpl="fastfood"] .msec-head h2{font-size:22px;font-weight:700}
+.fr{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer}
+.fr-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fr-name{font-size:16px;font-weight:700;line-height:1.3}
+.fr-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr-price{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.fr .ph{width:108px;height:108px;border-radius:18px;flex:0 0 auto}
+[data-tpl="fastfood"] .info{background:var(--chip);border:0}
+[data-tpl="fastfood"] .info h2{font-size:17px;font-weight:700}
+[data-tpl="fastfood"] .sheet-close{background:#111;color:#fff}
+[data-tpl="fastfood"] .sheet-price{color:var(--ink)}
 
-/* ─── RESPONSIVE ─── */
-@media(max-width:440px){
-  .hero-inner{grid-template-columns:1fr}
-  .hero-right{order:-1}
-  .hero-img-wrap{aspect-ratio:16/9}
-  .hero-badge{right:4px}
-  .hero-sticker{left:0;right:0}
-  .stats-bar{grid-template-columns:1fr;gap:18px}
-  .stat-cell{display:flex;align-items:center;gap:14px;text-align:left}
-  .stat-icon{margin:0;flex-shrink:0}
-  .stat-value{margin-bottom:2px}
-}
-@media(max-width:360px){
+@media (max-width:360px){
   .grid{grid-template-columns:1fr}
-  .cimg{aspect-ratio:16/9}
+  .r-name{font-size:48px}
+  .f-name{font-size:32px}
+  [data-tpl="cafe"] .msec-items{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
+<div class="page" id="top">
 
-<div class="page">
-
-<!-- [A] STICKY HEADER: logo + name + lang -->
-<div class="lang-bar">
-  <a class="brand" href="#" onclick="return false">
-    <span class="brand-logo" id="l-header-logo">M</span>
-    <span class="brand-name" id="l-header-name">Menu</span>
-  </a>
-  <div class="lang-btns">
-    <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
-    <button class="lang-btn" data-lang="uz_lat" onclick="setLang('uz_lat')">UZ-Lat</button>
-    <button class="lang-btn" data-lang="uz_cyr" onclick="setLang('uz_cyr')">UZ-Cyr</button>
-  </div>
-</div>
-
-<!-- [D] MENU — entry screen is the category grid, like the tablet menu -->
-<section id="menu">
-
-  <!-- D1. category tiles + search -->
-  <div id="view-cats">
-    <div class="menu-head">
-      <span class="menu-eyebrow" id="l-menu-eyebrow"></span>
-      <h2 class="menu-section-title"><span id="l-menu-heading">Bizning <em>menyumiz</em></span></h2>
-      <div class="searchbox" id="searchBox">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="">
-        <button class="search-clear" id="searchClear" type="button" aria-label="clear">×</button>
-      </div>
-    </div>
-    <div class="cat-grid" id="catGrid">
-      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
-    </div>
-    <div class="grid" id="searchGrid" hidden></div>
-    <div class="menu-loading" id="menuLoading" hidden></div>
-  </div>
-
-  <!-- D2. dishes of one category; the chip row switches category without leaving -->
-  <div id="view-dishes" hidden>
-    <div class="dishbar">
-      <button class="backbtn" id="backBtn" type="button" aria-label="back">
-        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <div class="cats" id="cats"></div>
-    </div>
-    <div class="cat-heading"><h3 id="catTitle"></h3><span id="catCount"></span></div>
-    <div class="tagchips" id="tagchips" style="display:none"></div>
-    <div class="grid" id="grid"></div>
-  </div>
-
-</section>
-
-<!-- [B] LANDING (restaurant info — below the menu) -->
-<div id="landing">
-
-  <!-- 1. HERO -->
-  <section class="hero-section">
-    <div class="hero-inner">
-      <div class="hero-left">
-        <span class="hero-eyebrow" id="l-eyebrow"></span>
-        <h1 class="hero-title" id="l-title"></h1>
-        <div class="hero-tagline" id="l-tagline"></div>
-        <div class="hero-features" id="l-features"></div>
-        <div class="status-pill" id="l-status">
-          <span class="s-dot" id="l-dot"></span>
-          <span id="l-status-text"></span>
-        </div>
-      </div>
-      <div class="hero-right" id="l-hero-right">
-        <div class="hero-img-wrap">
-          <img id="l-hero-img" src="" alt="">
-          <div class="hero-badge" id="l-badge"></div>
-          <div class="hero-sticker" id="l-sticker"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. STATS BAR -->
-  <div class="stats-bar" id="l-stats"></div>
-
-  <!-- 3. CONTACTS -->
-  <div class="contacts-section" id="l-contacts"></div>
-
-  <!-- 4. BOOKING CTA -->
-  <div class="booking-section" id="l-booking-wrap">
-    <a id="l-booking" href="#" class="booking-btn">
-      <span class="booking-title" id="l-booking-title"></span>
-      <span class="booking-sub" id="l-booking-sub"></span>
+  <header class="topbar">
+    <a class="brand" id="brand" href="#top">
+      <span class="brand-mark" id="brandMark" aria-hidden="true">M</span>
+      <img class="brand-logo" id="brandLogo" alt="" hidden>
+      <span class="brand-name" id="brandName">Menu</span>
     </a>
+    <div class="lang" role="group" aria-label="Til / Язык">
+      <button class="lang-btn" type="button" data-lang="ru">RU</button>
+      <button class="lang-btn" type="button" data-lang="uz_lat">UZ</button>
+      <button class="lang-btn" type="button" data-lang="uz_cyr">ЎЗ</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero"></section>
+  <nav class="stories" id="stories" hidden></nav>
+
+  <div class="searchwrap">
+    <label class="searchbox" id="searchBox">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <span class="sr" id="searchLabel">Search</span>
+      <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="">
+      <button class="search-clear" id="searchClear" type="button" aria-label="×">×</button>
+    </label>
   </div>
 
-  <!-- 5. GALLERY -->
-  <div class="gallery-section" id="l-gallery-wrap">
-    <div class="section-title" id="l-gallery-title"></div>
-    <div class="gallery-grid" id="l-gallery"></div>
-  </div>
+  <main id="menu">
+    <!-- «Витрина»: плитки разделов -->
+    <div id="viewCats">
+      <div class="menu-head"><h2 id="menuTitle"></h2><span id="menuCount"></span></div>
+      <div class="cat-grid" id="catGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </div>
+    <!-- «Витрина»: экран одного раздела -->
+    <div id="viewDishes" hidden>
+      <div class="dishbar">
+        <button class="backbtn" id="backBtn" type="button" aria-label="Back">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="cat-heading"><h3 id="catTitle"></h3><span id="catCount"></span></div>
+      <div class="tagchips" id="tagchips" hidden></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <!-- остальные шаблоны: всё меню одной страницей -->
+    <nav class="secnav" id="secNav" hidden></nav>
+    <div id="sections" hidden></div>
+    <!-- результаты поиска -->
+    <div id="results" hidden></div>
+    <div class="menu-loading" id="menuLoading" hidden></div>
+  </main>
 
-  <!-- 6. FEATURES BOTTOM -->
-  <div class="features-bottom" id="l-feats-bottom"></div>
+  <section class="info" id="info"></section>
+  <section class="gal" id="gallery" hidden></section>
 
-</div><!-- /landing -->
-
-<!-- [C] MENU CTA DIVIDER -->
-<div class="menu-cta-section">
-  <div class="divider"><span class="divider-text">· · ·</span></div>
-  <button class="show-menu-btn" id="l-show-menu" onclick="toggleMenu()">
-    <span id="l-show-menu-text"></span><span class="smb-arrow">↓</span>
-  </button>
+  <a class="credit" href="https://kirigayakayto.github.io/besh-site/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" aria-hidden="true">
+      <line x1="200" y1="161" x2="290.63" y2="91.99"/><line x1="237.09" y1="187.95" x2="330.73" y2="252.82"/><line x1="222.92" y1="231.55" x2="190.16" y2="340.66"/><line x1="177.08" y1="231.55" x2="63.19" y2="234.11"/><line x1="162.91" y1="187.95" x2="125.28" y2="80.43"/>
+    </svg>
+    <span id="creditText"><b>Besh</b>da yaratilgan · raqamli menyu</span>
+  </a>
 </div>
 
-<!-- [D] menu moved to top -->
-
-<!-- [E] FOOTER -->
-<footer class="site-footer">
-  <div class="footer-logo" id="l-footer-logo">M</div>
-  <div class="footer-name" id="l-footer-name"></div>
-  <div class="footer-tagline" id="l-footer-tagline"></div>
-  <div class="footer-contact" id="l-footer-contact"></div>
-  <div class="footer-socials" id="l-footer-socials"></div>
-  <div class="footer-copy" id="l-footer-copy"></div>
-</footer>
-
-<!-- [F] BESH CREDIT (ad) -->
-<a class="besh-credit" href="https://kirigayakayto.github.io/besh-site/" target="_blank" rel="noopener">
-  <svg class="bc-mark" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" aria-hidden="true">
-    <line x1="200" y1="161" x2="290.63" y2="91.99"/><line x1="237.09" y1="187.95" x2="330.73" y2="252.82"/><line x1="222.92" y1="231.55" x2="190.16" y2="340.66"/><line x1="177.08" y1="231.55" x2="63.19" y2="234.11"/><line x1="162.91" y1="187.95" x2="125.28" y2="80.43"/>
-  </svg>
-  <span id="l-besh-credit-text"><b>Besh</b>da yaratilgan · raqamli menyu</span>
-</a>
-
-<!-- [G] DISH SHEET -->
+<div class="callbar" id="callBar" hidden></div>
 <div class="sheet-back" id="sheetBack"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
-
-</div><!-- /page -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
 
 <script>
-// ─── DATA ───────────────────────────────────────────────────────────────────
+'use strict';
+// ─── НАСТРОЙКИ СТРАНИЦЫ ─────────────────────────────────────────────────────
+const SITE = window.__SITE__ || {};
+const TEMPLATE_ACCENT = { showcase: '#E4572E', restaurant: '#C8A96A', cafe: '#D6336C', fastfood: '#FFC531' };
+const LEGACY_ACCENT = '#7C5CFF';
 
-const LANDING_DATA = {
-  name: "",
-  eyebrow: { ru: "РЕСТОРАН", uz_lat: "RESTORAN", uz_cyr: "РЕСТОРАН" },
-  tagline: {
-    ru: "Вкус и уют!",
-    uz_lat: "Lazzat va shinamlik!",
-    uz_cyr: "Лаззат ва шинамлик!"
-  },
-  hero_image: "assets/landing/hero.jpg",
-  hero_caption: { ru: "", uz_lat: "", uz_cyr: "" },
-  badge: {
-    line1: { ru: "", uz_lat: "", uz_cyr: "" },
-    line2: { ru: "", uz_lat: "", uz_cyr: "" },
-    line3: { ru: "", uz_lat: "", uz_cyr: "" }
-  },
-  hours: { open: "09:00", close: "23:00" },
-  features_top: [
-    {
-      icon: "chef",
-      title: { ru: "Авторская кухня", uz_lat: "Mualliflik taomlari", uz_cyr: "Муаллифлик таомлари" },
-      subtitle: { ru: "Незабываемые вкусы", uz_lat: "Unutilmas ta'mlar", uz_cyr: "Унутилмас таъмлар" }
-    },
-    {
-      icon: "heart",
-      title: { ru: "Романтическая атмосфера", uz_lat: "Romantik muhit", uz_cyr: "Романтик муҳит" },
-      subtitle: { ru: "Уютно и тепло", uz_lat: "Shinam va iliq atmosfera", uz_cyr: "Шинам ва илиқ атмосфера" }
-    },
-    {
-      icon: "music",
-      title: { ru: "Живая музыка", uz_lat: "Jonli musiqa", uz_cyr: "Жонли мусиқа" },
-      subtitle: { ru: "Каждый день", uz_lat: "Har kuni jonli ijro", uz_cyr: "Ҳар куни жонли ижро" }
-    }
-  ],
-  stats: [
-    {
-      icon: "users",
-      value: "500+",
-      label: { ru: "довольных гостей", uz_lat: "mamnun mijozlar", uz_cyr: "мамнун мижозлар" },
-      stars: true
-    },
-    {
-      icon: "cake",
-      value: "10+",
-      label: { ru: "Каждый день\nпраздников", uz_lat: "Har kuni\nbayramlar", uz_cyr: "Ҳар куни\nбайрамлар" }
-    },
-    {
-      icon: "cheers",
-      value: "",
-      label: {
-        ru: "Незабываемые\nмоменты",
-        uz_lat: "Unutilmas\nlahzalar",
-        uz_cyr: "Унутилмас\nлаҳзалар"
-      }
-    }
-  ],
-  contacts: {
-    phone: "",
-    phone_display: "",
-    instagram_url: "",
-    telegram_url: "",
-    instagram_label: { ru: "Подпишитесь на Instagram", uz_lat: "Instagram'da bizni kuzating", uz_cyr: "Instagram'да бизни кузатинг" },
-    phone_label: { ru: "Позвонить", uz_lat: "Qo'ng'iroq qilish", uz_cyr: "Қўнғироқ қилиш" },
-    address: { ru: "", uz_lat: "", uz_cyr: "" }
-  },
-  booking_cta: {
-    title: { ru: "Забронировать стол", uz_lat: "Stol band qilish", uz_cyr: "Стол банд қилиш" },
-    subtitle: { ru: "Быстро и просто", uz_lat: "Tez va oson bron qiling", uz_cyr: "Тез ва осон брон қилинг" }
-  },
-  gallery_title: { ru: "Наша атмосфера", uz_lat: "Bizning muhitimiz", uz_cyr: "Бизнинг муҳитимиз" },
-  gallery: [
-    "assets/landing/g1.jpg",
-    "assets/landing/g2.jpg",
-    "assets/landing/g3.jpg",
-    "assets/landing/g4.jpg"
-  ],
-  features_bottom: [
-    {
-      icon: "tray",
-      title: { ru: "Свежие продукты", uz_lat: "To'fresh mahsulotlar", uz_cyr: "Тоза маҳсулотлар" },
-      subtitle: { ru: "Гарантия качества", uz_lat: "Sifat kafolati", uz_cyr: "Сифат кафолати" }
-    },
-    {
-      icon: "chef-hat",
-      title: { ru: "Профессиональные повара", uz_lat: "Professional oshpazlar", uz_cyr: "Профессионал ошпазлар" },
-      subtitle: { ru: "Высокое мастерство", uz_lat: "Yuksak mahorat", uz_cyr: "Юксак маҳорат" }
-    },
-    {
-      icon: "shield",
-      title: { ru: "Безопасно и качественно", uz_lat: "Xavfsiz va sifatli", uz_cyr: "Хавфсиз ва сифатли" },
-      subtitle: { ru: "Важно для вас", uz_lat: "Siz uchun muhim", uz_cyr: "Сиз учун муҳим" }
-    },
-    {
-      icon: "heart",
-      title: { ru: "Забота о гостях", uz_lat: "Mehmonlarga mehr", uz_cyr: "Меҳмонларга меҳр" },
-      subtitle: { ru: "Наша ценность", uz_lat: "Bizning qadriyatimiz", uz_cyr: "Бизнинг қадриятимиз" }
-    }
-  ],
-  footer_tagline: {
-    ru: "Вкус, уют и незабываемые моменты!",
-    uz_lat: "Lazzat, shinamlik va unutilmas lahzalar maskani!",
-    uz_cyr: "Лаззат, шинамлик ва унутилмас лаҳзалар маскани!"
-  }
-};
-
-const I18N = {
-  open_status:  { ru: "Открыто",  uz_lat: "Ochiq",  uz_cyr: "Очиқ"  },
-  closed_status:{ ru: "Закрыто", uz_lat: "Yopiq",  uz_cyr: "Ёпиқ"  },
-  show_menu:    { ru: "Показать меню", uz_lat: "Menyuni ko'rsatish", uz_cyr: "Менюни кўрсатиш" },
-  hide_menu:    { ru: "Скрыть меню",  uz_lat: "Menyuni yashirish",  uz_cyr: "Менюни яшириш"  },
-  our_menu:     { ru: "Меню", uz_lat: "Menyu", uz_cyr: "Меню" },
-  all_cats:     { ru: "Все",  uz_lat: "Barchasi", uz_cyr: "Барчаси" },
-  menu_eyebrow: { ru: "МЕНЮ", uz_lat: "MENYU", uz_cyr: "МЕНЮ" },
-  search_ph:    { ru: "Поиск по меню", uz_lat: "Menyu bo'yicha qidirish", uz_cyr: "Меню бўйича қидириш" },
-  nothing:      { ru: "Ничего не найдено", uz_lat: "Hech narsa topilmadi", uz_cyr: "Ҳеч нарса топилмади" },
-  found:        { ru: "Найдено", uz_lat: "Topildi", uz_cyr: "Топилди" },
-  cats_sub:     { ru: "Выберите раздел", uz_lat: "Bo'limni tanlang", uz_cyr: "Бўлимни танланг" },
-  close:        { ru: "Закрыть", uz_lat: "Yopish", uz_cyr: "Ёпиш" },
-  price_from:   { ru: "от ",  uz_lat: "dan ",    uz_cyr: "дан "    },
-  price_unit:   { ru: " сум", uz_lat: " so'm",   uz_cyr: " сўм"    },
-  loading:      { ru: "Загрузка...", uz_lat: "Yuklanmoqda...", uz_cyr: "Юкланмоқда..." },
-  load_fail:    { ru: "Не удалось загрузить меню", uz_lat: "Menyu yuklanmadi", uz_cyr: "Меню юкланмади" },
-  filter_empty: { ru: "Ничего не подошло — снимите фильтры", uz_lat: "Mos taom topilmadi — filtrlarni olib tashlang", uz_cyr: "Мос таом топилмади — филтрларни олиб ташланг" },
-  badge_new:    { ru: "Новинка", uz_lat: "Yangilik", uz_cyr: "Янгилик" },
-  badge_hit:    { ru: "Хит", uz_lat: "Xit", uz_cyr: "Хит" },
-  badge_spicy:  { ru: "🌶 Острое", uz_lat: "🌶 Achchiq", uz_cyr: "🌶 Аччиқ" },
-  badge_vegan:  { ru: "🌱 Веган", uz_lat: "🌱 Vegan", uz_cyr: "🌱 Веган" },
-  badge_vegetarian: { ru: "🥗 Вегетарианское", uz_lat: "🥗 Vegetarian", uz_cyr: "🥗 Вегетариан" },
-  badge_sweet:  { ru: "🍰 Сладкое", uz_lat: "🍰 Shirin", uz_cyr: "🍰 Ширин" },
-  badge_halal:  { ru: "Халяль", uz_lat: "Halol", uz_cyr: "Ҳалол" }
-};
-
-// Бейджи блюда: локализованная подпись по ключу (совпадает с планшетным меню)
-const BADGE_KEYS = ['hit', 'new', 'spicy', 'vegan', 'vegetarian', 'sweet', 'halal'];
-function badgeLabel(key) {
-  const e = I18N['badge_' + key];
-  return e ? lang(e) : key;
-}
-
-// ─── MENU URL ────────────────────────────────────────────────────────────────
-const MENU_URL = (function () {
+const MENU_URL = SITE.menuUrl || (function () {
   const tmpl = 'rest-one/menu.json';
   if (!tmpl.startsWith('{{')) return tmpl;
   const r = new URLSearchParams(location.search).get('r');
   return r ? r + '/menu.json' : 'menu.json';
 })();
-// Images live next to menu.json in the same GitHub Pages folder — derive the prefix
-// from MENU_URL instead of hardcoding the restaurant slug.
-const IMG_PREFIX = MENU_URL.replace(/menu\.json$/, '');
-// The sync uploads every image under the same slug dir as menu.json, so any
-// non-absolute path must be resolved against IMG_PREFIX (not the site root).
+// Фото лежат рядом с menu.json в той же папке сайта.
+const IMG_PREFIX = typeof SITE.imgBase === 'string' ? SITE.imgBase : MENU_URL.replace(/menu\.json(\?.*)?$/, '');
 function imgUrl(p) {
   if (!p) return '';
   p = String(p);
   return /^(https?:|data:)/i.test(p) ? p : IMG_PREFIX + p.replace(/^\/+/, '');
 }
 
-// ─── LANGUAGE ────────────────────────────────────────────────────────────────
-let currentLang = localStorage.getItem('emenu_lang') || 'uz_lat';
+let DESIGN = window.__DESIGN__ || { template: 'showcase', accent: LEGACY_ACCENT, logo: true };
+const tpl = () => DESIGN.template;
+let LANDING = {};
+let BRAND = { name: SITE.name || '', logo: SITE.logo || '' };
 
-function lang(field) {
-  return (field && (field[currentLang] || field.uz_lat)) || '';
-}
+// ─── ЯЗЫК ───────────────────────────────────────────────────────────────────
+let currentLang = 'uz_lat';
+try { const l = localStorage.getItem('emenu_lang'); if (l === 'ru' || l === 'uz_lat' || l === 'uz_cyr') currentLang = l; } catch (_e) { /* приватный режим */ }
 
-function setLang(l) {
-  currentLang = l;
-  localStorage.setItem('emenu_lang', l);
-  renderLanding();
-  if (menuRaw) buildMenu(menuRaw);   // dishes follow the language too
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.lang === l);
-  });
-}
-
-function initLangBar() {
-  document.querySelectorAll('.lang-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.lang === currentLang);
-  });
-}
-
-// ─── OPEN/CLOSED ─────────────────────────────────────────────────────────────
-function isOpen(hours) {
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const [oH, oM] = hours.open.split(':').map(Number);
-  const [cH, cM] = hours.close.split(':').map(Number);
-  return mins >= oH * 60 + oM && mins < cH * 60 + cM;
-}
-
-// ─── ICONS ───────────────────────────────────────────────────────────────────
-function icon(name) {
-  const icons = {
-    chef:     '<path d="M12 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.5V14H8V9.5A4 4 0 0 1 8 2h4z"/><path d="M8 14h8v2a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2z"/>',
-    heart:    '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
-    music:    '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-    users:    '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-    cake:     '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v2"/><path d="M12 8v2"/><path d="M17 8v2"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/>',
-    cheers:   '<path d="M8 22l4-11 4 11"/><path d="M5 19h14"/><path d="M9 3c1-1 3-1 4 0l5 6-7 2-7-2 5-6z"/>',
-    tray:     '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>',
-    'chef-hat':'<path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6v-7.13z"/><line x1="6" y1="17" x2="18" y2="17"/>',
-    shield:   '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-    instagram:'<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
-    phone:    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12 19.79 19.79 0 0 1 1.93 3.36 2 2 0 0 1 3.92 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
-    telegram: '<path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/>',
-    mappin:   '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'
-  };
-  return '<svg viewBox="0 0 24 24">' + (icons[name] || icons.tray) + '</svg>';
-}
-
-// ─── SECTION VISIBILITY HELPER ───────────────────────────────────────────────
-function setVisible(id, show) {
-  const el = document.getElementById(id);
-  if (el) el.style.display = show ? '' : 'none';
-}
-
-// ─── RENDER LANDING ───────────────────────────────────────────────────────────
-function renderLanding() {
-  const d = LANDING_DATA;
-  // Витрина ресторана скрыта (#landing{display:none}) — её фото всё равно
-  // скачивались бы телефоном гостя впустую. Не подставляем их вовсе.
-  const _lEl = document.getElementById('landing');
-  const landingOff = !_lEl || getComputedStyle(_lEl).display === 'none';
-  const h = d.hours;
-  const open = isOpen(h);
-  const c = d.contacts;
-
-  // eyebrow + title + tagline
-  document.getElementById('l-eyebrow').textContent = lang(d.eyebrow);
-  document.getElementById('l-title').textContent = d.name || 'Menu';
-  document.title = d.name || 'Menu';
-  const _fn = document.getElementById('l-footer-name'); if (_fn) _fn.textContent = d.name || '';
-  const _fl = document.getElementById('l-footer-logo'); if (_fl) _fl.textContent = (d.name || 'M').charAt(0).toUpperCase();
-  const _hn = document.getElementById('l-header-name'); if (_hn) _hn.textContent = d.name || 'Menu';
-  const _hl = document.getElementById('l-header-logo'); if (_hl) _hl.textContent = (d.name || 'M').charAt(0).toUpperCase();
-  document.getElementById('l-tagline').textContent = lang(d.tagline);
-
-  // features top
-  const featsEl = document.getElementById('l-features');
-  setVisible('l-features', !d.hide_features_top);
-  featsEl.innerHTML = d.features_top.map(f => `
-    <div class="hf">
-      <div class="hf-ico">${icon(f.icon)}</div>
-      <div>
-        <div class="hf-title">${esc(lang(f.title))}</div>
-        <div class="hf-sub">${esc(lang(f.subtitle))}</div>
-      </div>
-    </div>`).join('');
-
-  // status pill
-  const dotEl = document.getElementById('l-dot');
-  dotEl.className = 's-dot ' + (open ? 'open' : 'closed');
-  const statusLabel = open ? lang(I18N.open_status) : lang(I18N.closed_status);
-  const timeInfo = open
-    ? `${h.open} – ${h.close}`
-    : `${lang(I18N.open_status).replace('Открыто','открывается').replace('Ochiq','ochiladi').replace('Очиқ','очилади')} ${h.open}`;
-  document.getElementById('l-status-text').textContent = statusLabel + ' · ' + (open ? h.open + ' – ' + h.close : h.open + ' da');
-
-  // hero image — hideable, and NO random stock-photo fallback. A disabled or
-  // empty hero collapses the layout to a single column instead of showing an
-  // unrelated picsum photo (which made the hero impossible to truly turn off).
-  const img = document.getElementById('l-hero-img');
-  const heroInner = document.querySelector('.hero-inner');
-  const wantHero = !landingOff && !d.hide_hero_image && !!d.hero_image;
-  setVisible('l-hero-right', wantHero);
-  if (heroInner) heroInner.classList.toggle('hero-noimg', !wantHero);
-  if (wantHero) {
-    img.src = imgUrl(d.hero_image);
-    img.onerror = function() { this.onerror = null; setVisible('l-hero-right', false); if (heroInner) heroInner.classList.add('hero-noimg'); };
-  }
-
-  // badge
-  document.getElementById('l-badge').innerHTML =
-    `<span>${esc(lang(d.badge.line1))}</span><span class="bb">${esc(lang(d.badge.line2))}</span><span>${esc(lang(d.badge.line3))}</span>`;
-
-  // sticker
-  document.getElementById('l-sticker').textContent = lang(d.hero_caption);
-
-  // stats
-  setVisible('l-stats', !d.hide_stats);
-  document.getElementById('l-stats').innerHTML = d.stats.map(s => `
-    <div class="stat-cell">
-      <div class="stat-icon">${icon(s.icon)}</div>
-      ${s.stars ? '<div class="stat-stars">★★★★★</div>' : ''}
-      ${s.value ? `<div class="stat-value">${esc(s.value)}</div>` : ''}
-      <div class="stat-label">${esc(lang(s.label))}</div>
-    </div>`).join('');
-
-  // contacts
-  setVisible('l-contacts', !d.hide_contacts);
-  document.getElementById('l-contacts').innerHTML = `
-    <a class="contact-card" href="${safeUrl(c.instagram_url)}" target="_blank" rel="noopener">
-      <div class="cc-icon">${icon('instagram')}</div>
-      <div class="cc-text">
-        <div class="cc-label">Instagram</div>
-        <div class="cc-value">${esc(lang(c.instagram_label))}</div>
-      </div>
-      <div class="cc-arrow">›</div>
-    </a>
-    <a class="contact-card" href="tel:${esc(c.phone)}">
-      <div class="cc-icon">${icon('phone')}</div>
-      <div class="cc-text">
-        <div class="cc-label">${esc(lang(c.phone_label))}</div>
-        <div class="cc-value">${esc(c.phone_display)}</div>
-      </div>
-      <div class="cc-arrow">›</div>
-    </a>
-    <div class="contact-card">
-      <div class="cc-icon">${icon('mappin')}</div>
-      <div class="cc-text">
-        <div class="cc-label">${currentLang === 'ru' ? 'Адрес' : currentLang === 'uz_cyr' ? 'Манзил' : 'Manzil'}</div>
-        <div class="cc-value">${esc(lang(c.address))}</div>
-      </div>
-    </div>`;
-
-  // booking
-  setVisible('l-booking-wrap', !d.hide_booking);
-  const bookTel = 'tel:' + c.phone;
-  document.getElementById('l-booking').href = bookTel;
-  document.getElementById('l-booking-title').textContent = lang(d.booking_cta.title);
-  document.getElementById('l-booking-sub').textContent = lang(d.booking_cta.subtitle);
-
-  // gallery — only tiles with a real image; a broken one hides itself instead
-  // of falling back to a stock photo that isn't this restaurant's.
-  const gimgs = (d.gallery || []).filter(s => s && String(s).trim());
-  setVisible('l-gallery-wrap', !d.hide_gallery && gimgs.length > 0);
-  const gt = lang(d.gallery_title);
-  const [gt1, ...gt2] = gt.split(' ');
-  document.getElementById('l-gallery-title').innerHTML = `${esc(gt1)} <em>${esc(gt2.join(' '))}</em>`;
-
-  // gallery images
-  document.getElementById('l-gallery').innerHTML = landingOff ? '' : gimgs.map(src => `
-    <div class="gallery-item">
-      <img src="${esc(imgUrl(src))}" alt="" loading="lazy"
-           onerror="this.onerror=null;this.parentNode.style.display='none'">
-    </div>`).join('');
-
-  // features bottom
-  setVisible('l-feats-bottom', !d.hide_features_bottom);
-  document.getElementById('l-feats-bottom').innerHTML = d.features_bottom.map(f => `
-    <div class="feat-card">
-      <div class="feat-icon">${icon(f.icon)}</div>
-      <div class="feat-title">${esc(lang(f.title))}</div>
-      <div class="feat-sub">${esc(lang(f.subtitle))}</div>
-    </div>`).join('');
-
-  // show menu btn
-  const menuEl = document.getElementById('menu');
-  const isMenuOpen = menuEl && menuEl.classList.contains('visible');
-  document.getElementById('l-show-menu-text').textContent = isMenuOpen ? lang(I18N.hide_menu) : lang(I18N.show_menu);
-
-  // menu heading
-  document.getElementById('l-menu-heading').innerHTML = lang(I18N.our_menu);
-
-  // footer
-  document.getElementById('l-footer-tagline').textContent = lang(d.footer_tagline);
-  // Контакты живут только в подвале: телефон кликабелен, адрес — строкой
-  const _fc2 = document.getElementById('l-footer-contact');
-  if (_fc2) _fc2.innerHTML =
-    (c.phone_display ? `<a href="tel:${esc(c.phone)}">${esc(c.phone_display)}</a><br>` : '') +
-    (lang(c.address) ? esc(lang(c.address)) : '');
-  document.getElementById('l-footer-socials').innerHTML = `
-    <a class="footer-social" href="${safeUrl(c.instagram_url)}" target="_blank" rel="noopener">${icon('instagram')}</a>
-    <a class="footer-social" href="${safeUrl(c.telegram_url)}" target="_blank" rel="noopener">${icon('telegram')}</a>
-    <a class="footer-social" href="tel:${esc(c.phone)}">${icon('phone')}</a>`;
-  document.getElementById('l-footer-copy').textContent = '© ' + new Date().getFullYear() + ' ' + d.name;
-
-  // Besh credit (bottom ad), localized
-  const _bc = document.getElementById('l-besh-credit-text');
-  if (_bc) _bc.innerHTML = currentLang === 'ru'
-    ? 'Сделано на <b>Besh</b> · цифровое меню'
-    : currentLang === 'uz_cyr'
-      ? '<b>Besh</b>да яратилган · рақамли меню'
-      : '<b>Besh</b>da yaratilgan · raqamli menyu';
-}
-
-// ─── ESCAPE ──────────────────────────────────────────────────────────────────
-function esc(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-// Block scripting URL schemes (javascript:/data:/vbscript:) before a value goes
-// into an href. Browsers ignore control chars/whitespace inside a scheme, so
-// normalize those out before testing. Safe URLs are HTML-escaped as usual.
-function safeUrl(u) {
-  const probe = String(u || '').replace(/[\x00-\x20]+/g, '').toLowerCase();
-  if (/^(javascript:|data:|vbscript:)/.test(probe)) return '#';
-  return esc(u);
-}
-
-// ─── MENU ────────────────────────────────────────────────────────────────────
-let allCategories = [];
-let activeCat = null;   // null = входной экран с плитками категорий
-let searchQ = '';
-let menuRaw = null;   // menu as fetched; re-localized when the language changes
-
-// Dish/category text may be multilingual {ru, uz_lat, uz_cyr} since Phase 8;
-// plain strings (old menus) pass through untouched.
+const I18N = {
+  menu:         { ru: 'Меню', uz_lat: 'Menyu', uz_cyr: 'Меню' },
+  search_ph:    { ru: 'Поиск по меню', uz_lat: "Menyu bo'yicha qidirish", uz_cyr: 'Меню бўйича қидириш' },
+  nothing:      { ru: 'Ничего не найдено', uz_lat: 'Hech narsa topilmadi', uz_cyr: 'Ҳеч нарса топилмади' },
+  found:        { ru: 'Найдено', uz_lat: 'Topildi', uz_cyr: 'Топилди' },
+  sections:     { ru: 'разделов', uz_lat: "bo'lim", uz_cyr: 'бўлим' },
+  close:        { ru: 'Закрыть', uz_lat: 'Yopish', uz_cyr: 'Ёпиш' },
+  back:         { ru: 'Назад', uz_lat: 'Orqaga', uz_cyr: 'Орқага' },
+  price_from:   { ru: 'от ', uz_lat: 'dan ', uz_cyr: 'дан ' },
+  price_unit:   { ru: ' сум', uz_lat: " so'm", uz_cyr: ' сўм' },
+  loading:      { ru: 'Загрузка…', uz_lat: 'Yuklanmoqda…', uz_cyr: 'Юкланмоқда…' },
+  load_fail:    { ru: 'Не удалось загрузить меню', uz_lat: 'Menyu yuklanmadi', uz_cyr: 'Меню юкланмади' },
+  filter_empty: { ru: 'Ничего не подошло — снимите фильтры', uz_lat: 'Mos taom topilmadi — filtrlarni olib tashlang', uz_cyr: 'Мос таом топилмади — филтрларни олиб ташланг' },
+  call:         { ru: 'Позвонить', uz_lat: "Qo'ng'iroq", uz_cyr: 'Қўнғироқ' },
+  order_call:   { ru: 'Позвонить и заказать', uz_lat: "Buyurtma uchun qo'ng'iroq", uz_cyr: 'Буюртма учун қўнғироқ' },
+  route:        { ru: 'Маршрут', uz_lat: "Yo'nalish", uz_cyr: 'Йўналиш' },
+  on_map:       { ru: 'Открыть на карте', uz_lat: 'Xaritada ochish', uz_cyr: 'Харитада очиш' },
+  find_us:      { ru: 'Как нас найти', uz_lat: 'Bizni qanday topasiz', uz_cyr: 'Бизни қандай топасиз' },
+  welcome:      { ru: 'Ждём вас', uz_lat: 'Sizni kutamiz', uz_cyr: 'Сизни кутамиз' },
+  welcome_cafe: { ru: 'Ждём вас в гости', uz_lat: 'Sizni mehmonga kutamiz', uz_cyr: 'Сизни меҳмонга кутамиз' },
+  where:        { ru: 'Где мы', uz_lat: 'Biz qayerda', uz_cyr: 'Биз қаерда' },
+  hours:        { ru: 'Часы работы', uz_lat: 'Ish vaqti', uz_cyr: 'Иш вақти' },
+  daily:        { ru: 'Ежедневно', uz_lat: 'Har kuni', uz_cyr: 'Ҳар куни' },
+  address:      { ru: 'Адрес', uz_lat: 'Manzil', uz_cyr: 'Манзил' },
+  phone:        { ru: 'Телефон', uz_lat: 'Telefon', uz_cyr: 'Телефон' },
+  now_open:     { ru: 'Сейчас открыто', uz_lat: 'Hozir ochiq', uz_cyr: 'Ҳозир очиқ' },
+  now_closed:   { ru: 'Сейчас закрыто', uz_lat: 'Hozir yopiq', uz_cyr: 'Ҳозир ёпиқ' },
+  gallery:      { ru: 'Наша атмосфера', uz_lat: 'Bizning muhitimiz', uz_cyr: 'Бизнинг муҳитимиз' },
+  badge_new:    { ru: 'Новинка', uz_lat: 'Yangilik', uz_cyr: 'Янгилик' },
+  badge_hit:    { ru: 'Хит', uz_lat: 'Xit', uz_cyr: 'Хит' },
+  badge_spicy:  { ru: '🌶 Острое', uz_lat: '🌶 Achchiq', uz_cyr: '🌶 Аччиқ' },
+  badge_vegan:  { ru: '🌱 Веган', uz_lat: '🌱 Vegan', uz_cyr: '🌱 Веган' },
+  badge_vegetarian: { ru: '🥗 Вегетарианское', uz_lat: '🥗 Vegetarian', uz_cyr: '🥗 Вегетариан' },
+  badge_sweet:  { ru: '🍰 Сладкое', uz_lat: '🍰 Shirin', uz_cyr: '🍰 Ширин' },
+  badge_halal:  { ru: 'Халяль', uz_lat: 'Halol', uz_cyr: 'Ҳалол' }
+};
+const BADGE_KEYS = ['hit', 'new', 'spicy', 'vegan', 'vegetarian', 'sweet', 'halal'];
+function lang(field) { return (field && (field[currentLang] || field.uz_lat || field.ru)) || ''; }
+function badgeLabel(key) { const e = I18N['badge_' + key]; return e ? lang(e) : key; }
+// Тексты меню и сайта — строка (старые меню) или {ru, uz_lat, uz_cyr}
 function mlText(v) {
   if (v == null) return '';
   if (typeof v !== 'object' || Array.isArray(v)) return String(v);
   return v[currentLang] || v.ru || v.uz_lat || v.uz_cyr || '';
 }
-function localizeCats(cats) {
-  return (cats || []).map(c => Object.assign({}, c, {
-    name: mlText(c.name),
-    items: (c.items || []).map(it => Object.assign({}, it, {
-      title: mlText(it.title),
-      description: mlText(it.description),
-    })),
-  }));
+function openUntil(t) {
+  return currentLang === 'ru' ? 'Открыто до ' + t : currentLang === 'uz_cyr' ? t + ' гача очиқ' : t + ' gacha ochiq';
 }
-
-// Фильтры по меткам (веган/острое/…): И-логика, как на планшетах
-let activeTags = new Set();
-function itemMatchesTags(item) {
-  if (!activeTags.size) return true;
-  const b = Array.isArray(item.badges) ? item.badges : [];
-  for (const t of activeTags) if (!b.includes(t)) return false;
-  return true;
+function closedOpensAt(t) {
+  return currentLang === 'ru' ? 'Закрыто · откроется в ' + t : currentLang === 'uz_cyr' ? 'Ёпиқ · ' + t + ' да очилади' : 'Yopiq · ' + t + ' da ochiladi';
 }
-
-function visItems(c) { return ((c && c.items) || []).filter(i => !i.hidden && i.available !== false); }
-function catByName(n) { return allCategories.find(c => c.name === n) || null; }
-
-// «3 блюда» / «5 блюд» — русский требует склонения, узбекский нет
+// «3 блюда» / «5 блюд» — русский склоняет, узбекский нет
 function itemsWord(n) {
   if (currentLang === 'ru') {
     const a = n % 100, b = n % 10;
@@ -1065,310 +524,580 @@ function itemsWord(n) {
   return currentLang === 'uz_cyr' ? 'таом' : 'taom';
 }
 
-// Плитка категории: своя картинка → фото первого блюда → пустая плитка со знаком.
-// Возвращает [основная, запасная] — если своя картинка не загрузилась (её могли
-// не выгрузить на сайт), плитка молча подставляет фото блюда, а не пустеет.
-function catImage(c) {
-  const dish = visItems(c).find(i => i.image);
-  const dishSrc = dish ? imgUrl(dish.image) : '';
-  const own = c.categoryImage ? imgUrl(c.categoryImage) : (c.image ? imgUrl(c.image) : '');
-  if (own) return [own, own === dishSrc ? '' : dishSrc];
-  return [dishSrc, ''];
+// ─── МЕЛОЧИ ─────────────────────────────────────────────────────────────────
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
-
-function priceText(item) {
-  const min = item.variants && item.variants.length
-    ? Math.min(...item.variants.map(v => Number(v.price) || 0))
-    : (item.price ? Number(item.price) : null);
-  if (min === null) return '';
-  return (item.variants && item.variants.length ? lang(I18N.price_from) : '') +
-    min.toLocaleString('ru-RU') + lang(I18N.price_unit);
+// Ссылки из настроек: никаких javascript:/data:/vbscript:
+function safeUrl(u) {
+  const probe = String(u || '').replace(/[\x00-\x20]+/g, '').toLowerCase();
+  if (!probe || /^(javascript:|data:|vbscript:)/.test(probe)) return '';
+  return String(u).trim();
 }
+const ICONS = {
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  tg: '<path d="M21.5 4.5L2.5 11.8l6.4 2.1 2.2 6.6 3.4-4.3 4.9 3.6z"/><path d="M8.9 13.9l9.3-6.9"/>'
+};
+function icon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
 
-function renderTagChips() {
-  const host = document.getElementById('tagchips');
-  if (!host) return;
-  const present = new Set();
-  visItems(catByName(activeCat)).forEach(i =>
-    (Array.isArray(i.badges) ? i.badges : []).forEach(b => present.add(b)));
-  const keys = BADGE_KEYS.filter(k => present.has(k));
-  activeTags.forEach(t => { if (!keys.includes(t)) activeTags.delete(t); });
-  host.style.display = keys.length ? '' : 'none';
-  host.innerHTML = keys.map(k =>
-    `<button class="tagchip${activeTags.has(k) ? ' on' : ''}" type="button" data-tag="${esc(k)}">${esc(badgeLabel(k))}</button>`
-  ).join('');
-  host.querySelectorAll('.tagchip').forEach(btn => btn.addEventListener('click', () => {
-    const t = btn.dataset.tag;
-    if (activeTags.has(t)) activeTags.delete(t); else activeTags.add(t);
-    btn.classList.toggle('on');
-    renderGrid();
-  }));
-}
-
-// Подбор фона под фото: смотрим на ЯРКОСТЬ КРАЁВ снимка (именно они граничат с
-// полем) и заливаем поле чёрным или белым — кадр как будто продолжается.
-// Кросс-доменное фото прочитать нельзя (canvas «портится») — тогда молча
-// оставляем фон по умолчанию.
+// Подбор полей под фото: смотрим на яркость КРАЁВ снимка и заливаем поле
+// чёрным или белым — кадр как будто продолжается. Чужой домен — молча мимо.
 function fitBg(img) {
   try {
-    const S = 20;
-    const c = document.createElement('canvas');
+    const S = 20, c = document.createElement('canvas');
     c.width = S; c.height = S;
     const ctx = c.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, S, S);
     const d = ctx.getImageData(0, 0, S, S).data;
     let sum = 0, n = 0;
-    for (let y = 0; y < S; y++) {
-      for (let x = 0; x < S; x++) {
-        if (x > 1 && x < S - 2 && y > 1 && y < S - 2) continue;   // только рамка по краю
-        const i = (y * S + x) * 4;
-        sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-        n++;
-      }
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      if (x > 1 && x < S - 2 && y > 1 && y < S - 2) continue;
+      const i = (y * S + x) * 4;
+      sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++;
     }
     const host = img.parentNode;
     if (host && n) host.style.background = (sum / n) > 140 ? '#ffffff' : '#000000';
   } catch (_e) { /* фото с другого домена — оставляем фон как есть */ }
 }
+// Картинки — без inline-обработчиков (в предпросмотре действует строгая CSP):
+// загрузка и ошибки ловятся здесь, на всём документе.
+document.addEventListener('load', (e) => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.dataset.fit) fitBg(t);
+}, true);
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (!t || t.tagName !== 'IMG') return;
+  if (t.dataset.fb) { const fb = t.dataset.fb; t.removeAttribute('data-fb'); t.src = fb; return; }
+  const host = t.closest('[data-ph]');
+  if (host) host.classList.add('noimg'); else t.hidden = true;
+}, true);
 
-function cardHTML(item, catName) {
-  const badge = item.badges && item.badges[0]
-    ? `<span class="cbadge">${esc(badgeLabel(item.badges[0]))}</span>` : '';
-  const src = imgUrl(item.image);
-  const img = src
-    ? `<img src="${esc(src)}" alt="${esc(item.title)}" loading="lazy" onload="fitBg(this)" onerror="this.onerror=null;this.parentNode.classList.add('noimg')">`
-    : '';
-  return `<button class="card" type="button" data-cat="${esc(catName)}" data-id="${esc(item.id)}">
-    <span class="cimg${src ? '' : ' noimg'}">${img}</span>
-    <span class="cb">
-      <span class="cn">${esc(item.title)}</span>
-      <span class="cf"><span class="cp">${esc(priceText(item))}</span>${badge}</span>
-    </span>
-  </button>`;
+function photo(src, alt, cls) {
+  const s = imgUrl(src);
+  return `<span class="ph${cls ? ' ' + cls : ''}${s ? '' : ' noimg'}" data-ph>${s ? `<img src="${esc(s)}" alt="${esc(alt || '')}" loading="lazy" decoding="async" data-fit="1">` : ''}</span>`;
 }
 
-function bindCards(host) {
-  host.querySelectorAll('.card').forEach(b =>
-    b.addEventListener('click', () => openDish(b.dataset.cat, b.dataset.id)));
+// ─── ЧАСЫ РАБОТЫ ────────────────────────────────────────────────────────────
+function hoursOf() {
+  const h = LANDING.hours || {};
+  const re = /^\d{1,2}:\d{2}$/;
+  return re.test(h.open || '') && re.test(h.close || '') ? h : null;
+}
+function isOpenNow(h) {
+  const m = (t) => { const p = t.split(':').map(Number); return p[0] * 60 + p[1]; };
+  const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+  const o = m(h.open), c = m(h.close);
+  if (o === c) return true;                       // круглосуточно
+  return o < c ? (cur >= o && cur < c) : (cur >= o || cur < c);   // через полночь
+}
+function statusText(h) { return isOpenNow(h) ? openUntil(h.close) : closedOpensAt(h.open); }
+
+// ─── КОНТАКТЫ ───────────────────────────────────────────────────────────────
+function contacts() {
+  if (LANDING.hide_contacts) return { phone: '', phoneText: '', ig: '', tg: '', address: '', map: '' };
+  const c = LANDING.contacts || {};
+  const phone = String(c.phone || '').replace(/[^\d+]/g, '');
+  const address = mlText(c.address).trim();
+  return {
+    phone,
+    phoneText: String(c.phone_display || c.phone || '').trim(),
+    ig: safeUrl(c.instagram_url),
+    tg: safeUrl(c.telegram_url),
+    address,
+    map: address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address) : ''
+  };
+}
+function cover() {
+  return LANDING.hero_image && !LANDING.hide_hero_image ? imgUrl(LANDING.hero_image) : '';
 }
 
-// ─── ЭКРАН 1: плитки категорий ───────────────────────────────────────────────
-function renderCatGrid() {
-  const host = document.getElementById('catGrid');
-  if (!host) return;
-  host.innerHTML = allCategories.map(c => {
-    const n = visItems(c).length;
-    const pair = catImage(c);
-    const src = pair[0], fb = pair[1];
-    return `<button class="ctile${src ? '' : ' noimg'}" type="button" data-cat="${esc(c.name)}">
-      ${src ? `<img src="${esc(src)}" alt="" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.removeAttribute('data-fb');}else{this.onerror=null;this.parentNode.classList.add('noimg');}">` : ''}
-      <span class="ct-veil"></span>
-      <span class="ct-body">
-        <span class="ct-name">${esc(c.name)}</span>
-        <span class="ct-count">${n} ${esc(itemsWord(n))}</span>
-      </span>
-    </button>`;
-  }).join('');
-  host.querySelectorAll('.ctile').forEach(b =>
-    b.addEventListener('click', () => openCat(b.dataset.cat)));
+// ─── ШАПКА ──────────────────────────────────────────────────────────────────
+function renderTopbar() {
+  const name = BRAND.name || 'Menu';
+  $('brandName').textContent = name;
+  $('brandMark').textContent = name.charAt(0).toUpperCase();
+  const logo = DESIGN.logo && BRAND.logo ? imgUrl(BRAND.logo) : '';
+  const img = $('brandLogo');
+  if (logo) {
+    if (img.getAttribute('src') !== logo) img.src = logo;
+    img.hidden = false;
+    $('brandMark').hidden = true;
+    img.alt = name;
+  } else {
+    img.hidden = true; img.removeAttribute('src');
+    $('brandMark').hidden = false;
+    $('brand').classList.remove('wide-logo');
+  }
+  document.querySelectorAll('.lang-btn').forEach((b) => {
+    const on = b.dataset.lang === currentLang;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.documentElement.lang = currentLang === 'ru' ? 'ru' : currentLang === 'uz_cyr' ? 'uz-Cyrl' : 'uz';
+}
+// Логотип не загрузился — возвращаем букву-значок.
+$('brandLogo').addEventListener('error', function () { this.hidden = true; $('brandMark').hidden = false; });
+// Широкий логотип уже содержит название — второй раз его не пишем.
+$('brandLogo').addEventListener('load', function () {
+  const wide = this.naturalHeight > 0 && this.naturalWidth / this.naturalHeight > 1.8;
+  $('brand').classList.toggle('wide-logo', wide);
+});
+
+// ─── ПЕРВЫЙ ЭКРАН (по шаблону) ──────────────────────────────────────────────
+function renderHero() {
+  const host = $('hero');
+  const name = BRAND.name || 'Menu';
+  const tag = mlText(LANDING.tagline).trim();
+  const h = hoursOf();
+  const c = contacts();
+  const cov = cover();
+  const coverImg = (cls) => cov ? `<img class="${cls}" src="${esc(cov)}" alt="">` : '';
+  const open = h ? isOpenNow(h) : true;
+  const t = tpl();
+
+  if (t === 'restaurant') {
+    const eyebrow = h ? lang(I18N.daily) + ' ' + h.open + '–' + h.close : '';
+    host.innerHTML =
+      (cov ? `<div class="r-cover">${coverImg('')}</div>` : '') +
+      `<div class="r-head">
+        ${eyebrow ? `<span class="r-eyebrow">${esc(eyebrow)}</span>` : ''}
+        <h1 class="r-name">${esc(name)}</h1>
+        ${tag ? `<p class="r-tag">${esc(tag)}</p>` : ''}
+      </div>`;
+    return;
+  }
+  if (t === 'cafe') {
+    const statusLine = h ? `<span class="c-open${open ? '' : ' closed'}">${esc(statusText(h))}</span>` : '';
+    const card = (statusLine || c.address || c.phone)
+      ? `<div class="c-status">
+          <div class="c-status-text">${statusLine}${c.address ? `<span class="c-addr">${esc(c.address)}</span>` : ''}</div>
+          ${c.phone ? `<a class="c-call" href="tel:${esc(c.phone)}" aria-label="${esc(lang(I18N.call))}">${icon('phone')}</a>` : ''}
+        </div>` : '';
+    host.innerHTML = `<h1 class="sr">${esc(name)}</h1>${coverImg('hero-cover')}${tag ? `<p class="hero-tag" style="padding:0 6px">${esc(tag)}</p>` : ''}${card}`;
+    return;
+  }
+  if (t === 'fastfood') {
+    const chips = [
+      h ? `<span class="f-chip ${open ? 'open' : 'closed'}">${esc(statusText(h))}</span>` : '',
+      c.address ? `<span class="f-chip">${esc(c.address)}</span>` : ''
+    ].join('');
+    host.innerHTML =
+      coverImg('hero-cover') +
+      `<div><h1 class="f-name">${esc(name)}</h1>${tag ? `<p class="f-tag">${esc(tag)}</p>` : ''}</div>` +
+      (chips ? `<div class="f-chips">${chips}</div>` : '') +
+      (c.phone ? `<a class="f-cta" href="tel:${esc(c.phone)}">${icon('phone')}${esc(lang(I18N.order_call))}</a>` : '');
+    return;
+  }
+  // «Витрина»
+  const meta = [
+    h ? `<span class="status${open ? '' : ' closed'}">${esc(statusText(h))}</span>` : '',
+    c.address ? `<span class="addr">${icon('pin')}${esc(c.address)}</span>` : ''
+  ].join('');
+  const actions = [
+    c.phone ? `<a class="btn primary grow" href="tel:${esc(c.phone)}">${icon('phone')}${esc(lang(I18N.call))}</a>` : '',
+    c.map ? `<a class="btn grow" href="${esc(c.map)}" target="_blank" rel="noopener">${esc(lang(I18N.route))}</a>` : '',
+    c.ig ? `<a class="btn icon" href="${esc(c.ig)}" target="_blank" rel="noopener" aria-label="Instagram">${icon('insta')}</a>` : '',
+    c.tg ? `<a class="btn icon" href="${esc(c.tg)}" target="_blank" rel="noopener" aria-label="Telegram">${icon('tg')}</a>` : ''
+  ].join('');
+  host.innerHTML =
+    coverImg('hero-cover') +
+    `<div><h1 class="hero-name">${esc(name)}</h1>${tag ? `<p class="hero-tag">${esc(tag)}</p>` : ''}</div>` +
+    (meta ? `<div class="meta">${meta}</div>` : '') +
+    (actions ? `<div class="actions">${actions}</div>` : '');
 }
 
-// ─── ЭКРАН 2: блюда категории ────────────────────────────────────────────────
-// Чипы позволяют перейти в другую категорию, не возвращаясь к плиткам.
-function renderChips() {
-  const host = document.getElementById('cats');
-  if (!host) return;
-  host.innerHTML = allCategories.map(c =>
-    `<button class="cat${c.name === activeCat ? ' on' : ''}" type="button" data-cat="${esc(c.name)}">${esc(c.name)}</button>`
-  ).join('');
-  host.querySelectorAll('.cat').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.cat !== activeCat) openCat(b.dataset.cat);
+// ─── СВЕДЕНИЯ: часы, адрес, телефон, соцсети ────────────────────────────────
+function renderInfo() {
+  const host = $('info');
+  const h = hoursOf(), c = contacts(), t = tpl();
+  const rows = [];
+  if (h) rows.push(['clock', lang(I18N.hours), lang(I18N.daily) + ' ' + h.open + ' – ' + h.close, '']);
+  if (c.address) rows.push(['pin', lang(I18N.address), c.address, c.map]);
+  if (c.phoneText) rows.push(['phone', lang(I18N.phone), c.phoneText, c.phone ? 'tel:' + c.phone : '']);
+  if (!rows.length && !c.ig && !c.tg) { host.innerHTML = ''; return; }
+  const title = t === 'restaurant' ? I18N.welcome : t === 'cafe' ? I18N.welcome_cafe : t === 'fastfood' ? I18N.where : I18N.find_us;
+  const btns = [
+    c.phone ? `<a class="btn primary" href="tel:${esc(c.phone)}">${esc(lang(I18N.call))}</a>` : '',
+    c.ig ? `<a class="btn" href="${esc(c.ig)}" target="_blank" rel="noopener">Instagram</a>` : '',
+    c.tg ? `<a class="btn" href="${esc(c.tg)}" target="_blank" rel="noopener">Telegram</a>` : ''
+  ].join('');
+  host.innerHTML = `<h2>${esc(lang(title))}</h2>` +
+    rows.map(([ic, label, val, href]) => `<div class="irow">${icon(ic)}<span class="itext"><span class="ilabel">${esc(label)}</span>${
+      href ? `<a class="ival" href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(val)}</a>` : `<span class="ival">${esc(val)}</span>`
+    }</span></div>`).join('') +
+    (btns ? `<div class="ibtns">${btns}</div>` : '');
+}
+
+function renderGallery() {
+  const host = $('gallery');
+  const pics = (Array.isArray(LANDING.gallery) ? LANDING.gallery : []).filter((s) => s && String(s).trim());
+  if (LANDING.hide_gallery || !pics.length) { host.hidden = true; host.innerHTML = ''; return; }
+  host.hidden = false;
+  host.innerHTML = `<h2>${esc(mlText(LANDING.gallery_title).trim() || lang(I18N.gallery))}</h2>
+    <div class="gal-grid">${pics.map((p) => `<img src="${esc(imgUrl(p))}" alt="" loading="lazy" decoding="async">`).join('')}</div>`;
+}
+
+function renderCallbar() {
+  const bar = $('callBar'), c = contacts();
+  const show = tpl() === 'fastfood' && (c.phone || c.tg);
+  document.body.classList.toggle('has-callbar', !!show);
+  if (!show) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.hidden = false;
+  bar.innerHTML =
+    (c.phone ? `<a class="btn dark" href="tel:${esc(c.phone)}">${esc(lang(I18N.call))}</a>` : '') +
+    (c.tg ? `<a class="btn primary" href="${esc(c.tg)}" target="_blank" rel="noopener">Telegram</a>` : '');
+}
+
+function renderCredit() {
+  $('creditText').innerHTML = currentLang === 'ru'
+    ? 'Сделано на <b>Besh</b> · цифровое меню'
+    : currentLang === 'uz_cyr' ? '<b>Besh</b>да яратилган · рақамли меню' : '<b>Besh</b>da yaratilgan · raqamli menyu';
+}
+
+// ─── МЕНЮ ───────────────────────────────────────────────────────────────────
+let menuRaw = null;
+let allCategories = [];
+let activeCat = null;          // «Витрина»: null = плитки разделов
+let searchQ = '';
+let activeTags = new Set();
+
+function localizeCats(cats) {
+  return (cats || []).map((c) => Object.assign({}, c, {
+    name: mlText(c.name),
+    items: (c.items || []).map((it) => Object.assign({}, it, { title: mlText(it.title), description: mlText(it.description) }))
   }));
-  const on = host.querySelector('.cat.on');
-  if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function visItems(c) { return ((c && c.items) || []).filter((i) => !i.hidden && i.available !== false); }
+function catByName(n) { return allCategories.find((c) => c.name === n) || null; }
+function itemMatchesTags(item) {
+  if (!activeTags.size) return true;
+  const b = Array.isArray(item.badges) ? item.badges : [];
+  for (const t of activeTags) if (!b.includes(t)) return false;
+  return true;
+}
+// Картинка раздела: своя → фото первого блюда. [основная, запасная]
+function catImage(c) {
+  const dish = visItems(c).find((i) => i.image);
+  const dishSrc = dish ? imgUrl(dish.image) : '';
+  const own = c.categoryImage ? imgUrl(c.categoryImage) : (c.image ? imgUrl(c.image) : '');
+  if (own) return [own, own === dishSrc ? '' : dishSrc];
+  return [dishSrc, ''];
+}
+function catImgTag(c) {
+  const [src, fb] = catImage(c);
+  return src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async"${fb ? ` data-fb="${esc(fb)}"` : ''}>` : '';
+}
+function priceText(item) {
+  const vars = Array.isArray(item.variants) && item.variants.length ? item.variants : null;
+  const min = vars ? Math.min(...vars.map((v) => Number(v.price) || 0)) : (item.price ? Number(item.price) : null);
+  if (min === null || !isFinite(min)) return '';
+  return (vars ? lang(I18N.price_from) : '') + min.toLocaleString('ru-RU') + lang(I18N.price_unit);
+}
+function firstBadge(item) {
+  const b = Array.isArray(item.badges) && item.badges[0];
+  return b ? `<span class="badge">${esc(badgeLabel(b))}</span>` : '';
 }
 
+// Одно блюдо — по шаблону
+function itemHTML(item, catName) {
+  const data = `type="button" data-dish="1" data-cat="${esc(catName)}" data-id="${esc(item.id)}"`;
+  const t = tpl();
+  if (t === 'restaurant') {
+    return `<button class="ri" ${data}><span class="ri-text"><span class="ri-name">${esc(item.title)}</span>${
+      item.description ? `<span class="ri-desc">${esc(item.description)}</span>` : ''}${firstBadge(item)}</span><span class="ri-price">${esc(priceText(item).replace(lang(I18N.price_unit), ''))}</span></button>`;
+  }
+  if (t === 'cafe') {
+    return `<button class="cc" ${data}>${photo(item.image, item.title)}<span class="cc-name">${esc(item.title)}</span><span class="cc-price">${esc(priceText(item))}</span></button>`;
+  }
+  if (t === 'fastfood') {
+    return `<button class="fr" ${data}><span class="fr-text"><span class="fr-name">${esc(item.title)}</span>${
+      item.description ? `<span class="fr-desc">${esc(item.description)}</span>` : ''}<span class="fr-price">${esc(priceText(item))}</span>${firstBadge(item)}</span>${photo(item.image, item.title)}</button>`;
+  }
+  return `<button class="card" ${data}>${photo(item.image, item.title)}<span class="cb"><span class="cn">${esc(item.title)}</span><span class="cf"><span class="cp">${esc(priceText(item))}</span>${firstBadge(item)}</span></span></button>`;
+}
+
+// ─── «ВИТРИНА»: плитки → раздел ─────────────────────────────────────────────
+function renderCatGrid() {
+  const host = $('catGrid');
+  host.innerHTML = allCategories.map((c) => {
+    const n = visItems(c).length;
+    const img = catImgTag(c);
+    return `<button class="ctile${img ? '' : ' noimg'}" type="button" data-cat="${esc(c.name)}" data-ph>${img}
+      <span class="ct-body"><span class="ct-name">${esc(c.name)}</span><span class="ct-count">${n} ${esc(itemsWord(n))}</span></span></button>`;
+  }).join('');
+}
+function renderChips() {
+  const host = $('chips');
+  host.innerHTML = allCategories.map((c) =>
+    `<button class="chip${c.name === activeCat ? ' on' : ''}" type="button" data-cat="${esc(c.name)}">${esc(c.name)}</button>`).join('');
+  const on = host.querySelector('.chip.on');
+  if (on) host.scrollLeft = Math.max(0, on.offsetLeft - (host.clientWidth - on.offsetWidth) / 2);
+}
+function renderTagChips() {
+  const host = $('tagchips');
+  const present = new Set();
+  visItems(catByName(activeCat)).forEach((i) => (Array.isArray(i.badges) ? i.badges : []).forEach((b) => present.add(b)));
+  const keys = BADGE_KEYS.filter((k) => present.has(k));
+  activeTags.forEach((t) => { if (!keys.includes(t)) activeTags.delete(t); });
+  host.hidden = !keys.length;
+  host.innerHTML = keys.map((k) =>
+    `<button class="tagchip${activeTags.has(k) ? ' on' : ''}" type="button" data-tag="${esc(k)}">${esc(badgeLabel(k))}</button>`).join('');
+}
 function renderGrid() {
-  const grid = document.getElementById('grid');
-  if (!grid) return;
   let items = visItems(catByName(activeCat));
   const hadAny = items.length > 0;
   items = items.filter(itemMatchesTags);
-  const t = document.getElementById('catTitle');
-  const c = document.getElementById('catCount');
-  if (t) t.textContent = activeCat || '';
-  if (c) c.textContent = items.length + ' ' + itemsWord(items.length);
-  grid.innerHTML = items.length
-    ? items.map(i => cardHTML(i, activeCat)).join('')
+  $('catTitle').textContent = activeCat || '';
+  $('catCount').textContent = items.length + ' ' + itemsWord(items.length);
+  $('grid').innerHTML = items.length
+    ? items.map((i) => itemHTML(i, activeCat)).join('')
     : `<div class="menu-loading" style="grid-column:1/-1">${esc(hadAny && activeTags.size ? lang(I18N.filter_empty) : '—')}</div>`;
-  bindCards(grid);
 }
-
-// ─── НАВИГАЦИЯ ───────────────────────────────────────────────────────────────
-function showView(dishes) {
-  const vc = document.getElementById('view-cats');
-  const vd = document.getElementById('view-dishes');
-  if (vc) vc.hidden = dishes;
-  if (vd) vd.hidden = !dishes;
-  // Подвал (название + телефон + адрес) остаётся на обоих экранах — это
-  // единственное место с контактами после того, как витрину убрали.
-}
-
 function openCat(name, push) {
   if (!catByName(name)) return;
+  if (tpl() !== 'showcase') { scrollToSection(name); return; }
   activeCat = name;
   activeTags.clear();
-  showView(true);
+  showShowcaseView(true);
   renderChips(); renderTagChips(); renderGrid();
-  window.scrollTo(0, 0);
+  window.scrollTo(0, $('menu').offsetTop - 70);
   if (push !== false) history.pushState({ cat: name }, '', '#c=' + encodeURIComponent(name));
 }
-
 function goHome(push) {
   activeCat = null;
   activeTags.clear();
-  showView(false);
+  showShowcaseView(false);
   renderCatGrid();
-  window.scrollTo(0, 0);
   if (push !== false) history.pushState({}, '', location.pathname + location.search);
 }
-
-// Кнопка «назад» в браузере/телефоне работает как выход из категории
+function showShowcaseView(dishes) {
+  $('viewCats').hidden = dishes;
+  $('viewDishes').hidden = !dishes;
+  $('searchBox').parentNode.hidden = dishes;
+}
 window.addEventListener('popstate', () => {
+  if (tpl() !== 'showcase') return;
   const m = location.hash.match(/^#c=(.*)$/);
-  if (m) {
-    const n = decodeURIComponent(m[1]);
-    if (catByName(n)) { openCat(n, false); return; }
-  }
+  if (m) { const n = decodeURIComponent(m[1]); if (catByName(n)) { openCat(n, false); return; } }
   goHome(false);
 });
 
-// ─── ПОИСК ───────────────────────────────────────────────────────────────────
+// ─── ОСТАЛЬНЫЕ ШАБЛОНЫ: всё меню одной страницей ────────────────────────────
+let secObserver = null;
+function renderSections() {
+  const t = tpl();
+  $('sections').innerHTML = allCategories.map((c, idx) => {
+    const items = visItems(c);
+    const feat = t === 'restaurant' && catImage(c)[0]
+      ? `<span class="ph r-feat" data-ph>${catImgTag(c).replace('<img ', '<img data-fit="1" ')}</span>` : '';
+    return `<section class="msec" id="sec-${idx}" data-cat="${esc(c.name)}" aria-labelledby="sech-${idx}">
+      <div class="msec-head"><h2 id="sech-${idx}">${esc(c.name)}</h2><span>${items.length} ${esc(itemsWord(items.length))}</span></div>
+      ${feat}<div class="msec-items">${items.map((i) => itemHTML(i, c.name)).join('')}</div></section>`;
+  }).join('');
+  $('secNav').innerHTML = allCategories.map((c, idx) =>
+    `<button type="button" data-sec="${idx}"${idx === 0 ? ' class="on"' : ''}>${esc(c.name)}</button>`).join('');
+  if (t === 'cafe') {
+    $('stories').innerHTML = allCategories.map((c, idx) =>
+      `<button class="story${idx === 0 ? ' on' : ''}" type="button" data-sec="${idx}"><span class="ring" data-ph>${catImgTag(c)}</span><span>${esc(c.name)}</span></button>`).join('');
+  }
+  observeSections();
+}
+function setActiveSection(idx) {
+  document.querySelectorAll('#secNav button, #stories .story').forEach((b) => b.classList.toggle('on', b.dataset.sec === String(idx)));
+  const nav = $('secNav'), on = nav.querySelector('button.on');
+  if (on) {
+    const left = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    if (Math.abs(nav.scrollLeft - left) > 4) nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }
+}
+function observeSections() {
+  if (secObserver) secObserver.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  secObserver = new IntersectionObserver((entries) => {
+    const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (vis[0]) setActiveSection(vis[0].target.id.replace('sec-', ''));
+  }, { rootMargin: '-130px 0px -60% 0px' });
+  document.querySelectorAll('#sections .msec').forEach((s) => secObserver.observe(s));
+}
+function scrollToSection(nameOrIdx) {
+  const idx = typeof nameOrIdx === 'number' ? nameOrIdx : allCategories.findIndex((c) => c.name === nameOrIdx);
+  const el = $('sec-' + idx);
+  if (!el) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  setActiveSection(idx);
+}
+
+// ─── ПОИСК ──────────────────────────────────────────────────────────────────
 function runSearch(q) {
   searchQ = String(q || '').trim().toLowerCase();
-  const box = document.getElementById('searchBox');
-  const grid = document.getElementById('searchGrid');
-  const tiles = document.getElementById('catGrid');
-  if (!box || !grid || !tiles) return;
-  box.classList.toggle('has-q', !!searchQ);
-  if (searchQ.length < 2) { grid.hidden = true; tiles.hidden = false; return; }
+  $('searchBox').classList.toggle('has-q', !!searchQ);
+  const res = $('results');
+  const showcase = tpl() === 'showcase';
+  if (searchQ.length < 2) {
+    res.hidden = true; res.innerHTML = '';
+    if (showcase) $('viewCats').hidden = false;
+    else { $('sections').hidden = false; $('secNav').hidden = false; }
+    return;
+  }
   const hits = [];
-  allCategories.forEach(c => visItems(c).forEach(i => {
+  allCategories.forEach((c) => visItems(c).forEach((i) => {
     const hay = ((i.title || '') + ' ' + (i.description || '')).toLowerCase();
     if (hay.indexOf(searchQ) !== -1) hits.push([i, c.name]);
   }));
-  tiles.hidden = true;
-  grid.hidden = false;
-  grid.innerHTML = hits.length
-    ? hits.slice(0, 60).map(h => cardHTML(h[0], h[1])).join('')
-    : `<div class="menu-loading" style="grid-column:1/-1">${esc(lang(I18N.nothing))}</div>`;
-  bindCards(grid);
+  if (showcase) $('viewCats').hidden = true;
+  else { $('sections').hidden = true; $('secNav').hidden = true; }
+  res.hidden = false;
+  res.className = showcase ? '' : 'results';
+  const list = hits.slice(0, 60).map((h) => itemHTML(h[0], h[1])).join('');
+  res.innerHTML = showcase
+    ? `<div class="menu-head"><h2>${esc(lang(I18N.found))}</h2><span>${hits.length}</span></div>` +
+      (hits.length ? `<div class="grid">${list}</div>` : `<div class="menu-loading">${esc(lang(I18N.nothing))}</div>`)
+    : `<div class="msec-head"><h2>${esc(lang(I18N.found))}</h2><span>${hits.length}</span></div>` +
+      (hits.length ? `<div class="msec-items">${list}</div>` : `<div class="menu-loading">${esc(lang(I18N.nothing))}</div>`);
 }
 
-// ─── КАРТОЧКА БЛЮДА (полное описание) ────────────────────────────────────────
+// ─── КАРТОЧКА БЛЮДА ─────────────────────────────────────────────────────────
+let lastFocus = null;
 function openDish(catName, id) {
   const cat = catByName(catName);
-  const item = cat ? visItems(cat).find(i => String(i.id) === String(id)) : null;
+  const item = cat ? visItems(cat).find((i) => String(i.id) === String(id)) : null;
   if (!item) return;
-  const sheet = document.getElementById('sheet');
-  const back = document.getElementById('sheetBack');
-  if (!sheet || !back) return;
-  const src = imgUrl(item.image);
-  const badges = (Array.isArray(item.badges) ? item.badges : [])
-    .map(b => `<span class="cbadge">${esc(badgeLabel(b))}</span>`).join('');
-  const vars = (item.variants && item.variants.length)
-    ? `<div class="sheet-vars">${item.variants.map(v =>
-        `<div class="sheet-var"><span>${esc(mlText(v.label ?? v.name) || '')}</span><b>${(Number(v.price) || 0).toLocaleString('ru-RU')}${esc(lang(I18N.price_unit))}</b></div>`
-      ).join('')}</div>`
+  const sheet = $('sheet');
+  const badges = (Array.isArray(item.badges) ? item.badges : []).map((b) => `<span class="badge">${esc(badgeLabel(b))}</span>`).join('');
+  const vars = Array.isArray(item.variants) && item.variants.length
+    ? `<div class="sheet-vars">${item.variants.map((v) =>
+        `<div class="sheet-var"><span>${esc(mlText(v.label != null ? v.label : v.name))}</span><b>${(Number(v.price) || 0).toLocaleString('ru-RU')}${esc(lang(I18N.price_unit))}</b></div>`).join('')}</div>`
     : '';
-  sheet.innerHTML =
-    `<div class="sheet-grip"></div>
-     ${src ? `<div class="sheet-imgwrap">
-       <img class="sheet-img" src="${esc(src)}" alt="${esc(item.title)}" onload="fitBg(this)" onerror="this.parentNode.style.display='none'">
-     </div>` : ''}
-     <div class="sheet-body">
-       ${badges ? `<div class="sheet-badges">${badges}</div>` : ''}
-       <div class="sheet-title">${esc(item.title)}</div>
-       ${item.description ? `<div class="sheet-desc">${esc(item.description)}</div>` : ''}
-       <div class="sheet-price">${esc(priceText(item))}</div>
-       ${vars}
-       <button class="sheet-close" type="button">${esc(lang(I18N.close))}</button>
-     </div>`;
+  sheet.innerHTML = `<div class="sheet-grip"></div>
+    ${item.image ? photo(item.image, item.title) : ''}
+    <div class="sheet-body">
+      ${badges ? `<div class="sheet-badges">${badges}</div>` : ''}
+      <h2 class="sheet-title" id="sheetTitle">${esc(item.title)}</h2>
+      ${item.description ? `<div class="sheet-desc">${esc(item.description)}</div>` : ''}
+      <div class="sheet-price">${esc(priceText(item))}</div>
+      ${vars}
+      <button class="sheet-close" type="button" id="sheetClose">${esc(lang(I18N.close))}</button>
+    </div>`;
+  lastFocus = document.activeElement;
   sheet.classList.add('on');
-  back.classList.add('on');
+  $('sheetBack').classList.add('on');
   document.body.style.overflow = 'hidden';
-  const cb = sheet.querySelector('.sheet-close');
-  if (cb) cb.addEventListener('click', closeSheet);
+  $('sheetClose').focus({ preventScroll: true });
 }
-
 function closeSheet() {
-  const sheet = document.getElementById('sheet');
-  const back = document.getElementById('sheetBack');
-  if (sheet) sheet.classList.remove('on');
-  if (back) back.classList.remove('on');
+  $('sheet').classList.remove('on');
+  $('sheetBack').classList.remove('on');
   document.body.style.overflow = '';
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
 
-// ─── СБОРКА МЕНЮ ─────────────────────────────────────────────────────────────
-function buildMenu(data) {
-  menuRaw = data;
-  allCategories = localizeCats((data.categories || []).filter(c => !c.hidden))
-    .filter(c => visItems(c).length > 0);
-
+// ─── СБОРКА СТРАНИЦЫ ────────────────────────────────────────────────────────
+function renderMenu() {
+  const showcase = tpl() === 'showcase';
+  $('viewCats').hidden = !showcase || !!activeCat;
+  $('viewDishes').hidden = !showcase || !activeCat;
+  $('secNav').hidden = showcase;
+  $('sections').hidden = showcase;
+  $('stories').hidden = tpl() !== 'cafe';
+  $('searchBox').parentNode.hidden = showcase && !!activeCat;
+  if (!menuRaw) return;
+  allCategories = localizeCats((menuRaw.categories || []).filter((c) => !c.hidden)).filter((c) => visItems(c).length > 0);
   const total = allCategories.reduce((s, c) => s + visItems(c).length, 0);
-  const eb = document.getElementById('l-menu-eyebrow');
-  if (eb) eb.textContent = lang(I18N.cats_sub) + ' · ' + total + ' ' + itemsWord(total);
-  const si = document.getElementById('searchInput');
-  if (si) si.placeholder = lang(I18N.search_ph);
-  const ml = document.getElementById('menuLoading');
-  if (ml) ml.hidden = true;
-
-  if (activeCat && catByName(activeCat)) {
-    showView(true); renderChips(); renderTagChips(); renderGrid();
+  $('menuTitle').textContent = lang(I18N.menu);
+  $('menuCount').textContent = total + ' ' + itemsWord(total) + ' · ' + allCategories.length + ' ' + lang(I18N.sections);
+  $('menuLoading').hidden = true;
+  if (showcase) {
+    if (activeCat && catByName(activeCat)) { showShowcaseView(true); renderChips(); renderTagChips(); renderGrid(); }
+    else { activeCat = null; showShowcaseView(false); renderCatGrid(); }
   } else {
     activeCat = null;
-    showView(false);
-    renderCatGrid();
+    renderSections();
   }
   if (searchQ) runSearch(searchQ);
 }
+function renderAll() {
+  renderTopbar();
+  renderHero();
+  renderMenu();
+  renderInfo();
+  renderGallery();
+  renderCallbar();
+  renderCredit();
+  const si = $('searchInput');
+  si.placeholder = lang(I18N.search_ph);
+  $('searchLabel').textContent = lang(I18N.search_ph);
+  $('backBtn').setAttribute('aria-label', lang(I18N.back));
+}
+function setLang(l) {
+  currentLang = l;
+  try { localStorage.setItem('emenu_lang', l); } catch (_e) { /* приватный режим */ }
+  renderAll();
+}
 
-// Кнопка «показать меню» из старого макета больше не нужна (меню видно сразу)
-function toggleMenu() {}
+// ─── УПРАВЛЕНИЕ ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.lang-btn').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('backBtn').addEventListener('click', () => goHome());
+$('searchInput').addEventListener('input', (e) => runSearch(e.target.value));
+$('searchClear').addEventListener('click', (e) => { e.preventDefault(); $('searchInput').value = ''; $('searchInput').focus(); runSearch(''); });
+$('sheetBack').addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('sheet').classList.contains('on')) closeSheet(); });
+$('menu').addEventListener('click', (e) => {
+  const dish = e.target.closest('[data-dish]');
+  if (dish) { openDish(dish.dataset.cat, dish.dataset.id); return; }
+  const tile = e.target.closest('.ctile');
+  if (tile) { openCat(tile.dataset.cat); return; }
+  const chip = e.target.closest('.chip');
+  if (chip) { if (chip.dataset.cat !== activeCat) openCat(chip.dataset.cat); return; }
+  const tag = e.target.closest('.tagchip');
+  if (tag) {
+    const k = tag.dataset.tag;
+    if (activeTags.has(k)) activeTags.delete(k); else activeTags.add(k);
+    tag.classList.toggle('on');
+    renderGrid();
+    return;
+  }
+  const sec = e.target.closest('#secNav button');
+  if (sec) scrollToSection(Number(sec.dataset.sec));
+});
+$('stories').addEventListener('click', (e) => {
+  const s = e.target.closest('.story');
+  if (s) scrollToSection(Number(s.dataset.sec));
+});
+$('sheet').addEventListener('click', (e) => { if (e.target.closest('#sheetClose')) closeSheet(); });
 
-// ─── ПРИВЯЗКА УПРАВЛЕНИЯ ─────────────────────────────────────────────────────
-(function wireMenuUI() {
-  const back = document.getElementById('backBtn');
-  if (back) back.addEventListener('click', () => goHome());
-  const si = document.getElementById('searchInput');
-  if (si) si.addEventListener('input', () => runSearch(si.value));
-  const sc = document.getElementById('searchClear');
-  if (sc) sc.addEventListener('click', () => { if (si) { si.value = ''; si.focus(); } runSearch(''); });
-  const sb = document.getElementById('sheetBack');
-  if (sb) sb.addEventListener('click', closeSheet);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-})();
+// ─── ЗАПУСК ─────────────────────────────────────────────────────────────────
+// Оформление из menu.json: страница могла остаться в кэше GitHub Pages
+// дольше, чем меню, — тогда побеждает свежий menu.json. Предпросмотр в
+// админке (SITE.forced) показывает именно то, что владелец сейчас выбирает.
+function designFromMenu(data) {
+  const d = data && data.landing && data.landing.design;
+  if (!d || typeof d !== 'object') return { template: 'showcase', accent: LEGACY_ACCENT, logo: true };
+  const template = TEMPLATE_ACCENT[d.template] ? d.template : 'showcase';
+  const accent = /^#[0-9a-fA-F]{6}$/.test(d.accent || '') ? d.accent : TEMPLATE_ACCENT[template];
+  return { template, accent, logo: d.logo !== false };
+}
 
+renderAll();
+$('menuLoading').hidden = false;
+$('menuLoading').textContent = lang(I18N.loading);
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
-initLangBar();
-renderLanding(); // render with defaults immediately (no blank page)
-
-document.getElementById('menuLoading').textContent = lang(I18N.loading);
-
-// Cache-bust: GitHub Pages + the browser cache menu.json, so without a unique URL
-// the owner's edits (menu items AND the hide_* toggles) wouldn't appear on the
-// published site until the cache expired — which read as "the toggles don't work".
 fetch(MENU_URL + (MENU_URL.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(data => {
-    // merge server-side landing (including hide_* flags) into LANDING_DATA
-    if (data.landing && typeof data.landing === 'object') {
-      Object.assign(LANDING_DATA, data.landing);
-      renderLanding(); // re-render with actual visibility settings
-    }
-    buildMenu(data);
-    // Прямая ссылка на категорию (#c=Салат) — открываем её сразу
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    menuRaw = data;
+    LANDING = (data.landing && typeof data.landing === 'object') ? data.landing : {};
+    const s = data.settings || {};
+    const b = s.brand || {};
+    BRAND = { name: b.name || s.name || LANDING.name || SITE.name || '', logo: b.logo || '' };
+    if (!SITE.forced) DESIGN = window.applyDesign(designFromMenu(data));
+    if (!document.title || document.title === 'Menu') document.title = BRAND.name || 'Menu';
+    renderAll();
     const m = location.hash.match(/^#c=(.*)$/);
     if (m) {
       const n = decodeURIComponent(m[1]);
@@ -1376,13 +1105,9 @@ fetch(MENU_URL + (MENU_URL.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now(), {
     }
   })
   .catch(() => {
-    const cg = document.getElementById('catGrid');
-    if (cg) cg.innerHTML = '';
-    const ml = document.getElementById('menuLoading');
-    if (ml) {
-      ml.hidden = false;
-      ml.innerHTML = '<div class="menu-error">' + esc(lang(I18N.load_fail)) + '</div>';
-    }
+    $('catGrid').innerHTML = '';
+    $('menuLoading').hidden = false;
+    $('menuLoading').textContent = lang(I18N.load_fail);
   });
 </script>
 </body>
